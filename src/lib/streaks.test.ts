@@ -7,6 +7,7 @@ import {
   graceDaysLeft,
   isDueToday,
   isScheduled,
+  DEFAULT_GRACE_DAYS,
   type StreakHabit,
 } from "./streaks";
 
@@ -15,7 +16,7 @@ const habit = (overrides: Partial<StreakHabit> = {}): StreakHabit => ({
   frequency: "daily",
   daysOfWeek: null,
   timesPerWeek: null,
-  graceDays: 7,
+  graceDays: DEFAULT_GRACE_DAYS,
   createdOn: "2026-11-01",
   ...overrides,
 });
@@ -69,29 +70,40 @@ describe("computeStreaks: daily habits after grace", () => {
 });
 
 describe("computeStreaks: grace period", () => {
-  // Created Mon 2026-12-07 → grace covers 07..13 (7 days incl. creation day).
+  // Created Mon 2026-12-07 → grace covers 07, 08, 09 (3 days incl. creation day).
   const h = habit({ createdOn: "2026-12-07" });
+
+  it("defaults to 3 days", () => {
+    expect(DEFAULT_GRACE_DAYS).toBe(3);
+  });
 
   it("keeps the streak through a missed day inside grace", () => {
     const days = ["2026-12-07", "2026-12-09", "2026-12-10"]; // missed the 8th
     expect(computeStreaks(h, days, "2026-12-10").current).toBe(3);
   });
 
-  it("missing every day in grace leaves the streak at 0 but not broken", () => {
-    expect(computeStreaks(h, ["2026-12-12"], "2026-12-12").current).toBe(1);
+  it("missing every grace day leaves the streak unbroken", () => {
+    expect(computeStreaks(h, ["2026-12-10"], "2026-12-10").current).toBe(1);
   });
 
   it("the last grace day is still forgiven", () => {
-    const days = ["2026-12-12", "2026-12-14"]; // 13th is day 7 of grace
-    expect(computeStreaks(h, days, "2026-12-14").current).toBe(2);
+    const days = ["2026-12-08", "2026-12-10"]; // 9th is day 3 of grace
+    expect(computeStreaks(h, days, "2026-12-10").current).toBe(2);
   });
 
   it("the first day after grace is not forgiven", () => {
-    const days = ["2026-12-13", "2026-12-15"]; // 14th is the first non-grace day
-    expect(computeStreaks(h, days, "2026-12-15").current).toBe(1);
+    const days = ["2026-12-09", "2026-12-11"]; // 10th is the first non-grace day
+    expect(computeStreaks(h, days, "2026-12-11").current).toBe(1);
   });
 
-  it("supports a custom grace length", () => {
+  it("a miss on the first non-grace day shows up as soon as that day is over", () => {
+    expect(computeStreaks(h, ["2026-12-09"], "2026-12-10").current).toBe(1); // 10th is today, not missed yet
+    expect(computeStreaks(h, ["2026-12-09"], "2026-12-11").current).toBe(0); // 10th now missed
+  });
+
+  it("supports a custom grace length per habit", () => {
+    const long = habit({ createdOn: "2026-12-07", graceDays: 7 });
+    expect(computeStreaks(long, ["2026-12-12", "2026-12-14"], "2026-12-14").current).toBe(2); // 13th in grace
     const short = habit({ createdOn: "2026-12-07", graceDays: 2 });
     expect(computeStreaks(short, ["2026-12-07", "2026-12-09"], "2026-12-09").current).toBe(2); // 8th in grace
     expect(computeStreaks(short, ["2026-12-08", "2026-12-10"], "2026-12-10").current).toBe(1); // 9th missed
@@ -104,9 +116,9 @@ describe("computeStreaks: grace period", () => {
   });
 
   it("reports grace days left", () => {
-    expect(graceDaysLeft(h, "2026-12-07")).toBe(7);
-    expect(graceDaysLeft(h, "2026-12-11")).toBe(3);
-    expect(graceDaysLeft(h, "2026-12-14")).toBe(0);
+    expect(graceDaysLeft(h, "2026-12-07")).toBe(3);
+    expect(graceDaysLeft(h, "2026-12-09")).toBe(1);
+    expect(graceDaysLeft(h, "2026-12-10")).toBe(0);
     expect(graceDaysLeft(h, "2027-01-01")).toBe(0);
   });
 
@@ -178,9 +190,18 @@ describe("computeStreaks: x times a week", () => {
     expect(computeStreaks(late, ["2026-12-05", "2026-12-06", "2026-12-07"], "2026-12-08").current).toBe(3);
   });
 
-  it("a short week inside grace doesn't break it", () => {
-    const fresh = habit({ frequency: "x_per_week", timesPerWeek: 3, createdOn: "2026-11-30" });
+  it("a short week that ends inside grace doesn't break it", () => {
+    const fresh = habit({ frequency: "x_per_week", timesPerWeek: 3, createdOn: "2026-11-30", graceDays: 7 });
     expect(computeStreaks(fresh, ["2026-11-30", "2026-12-07"], "2026-12-08").current).toBe(2);
+  });
+
+  it("with the 3-day default, only a week ending within 3 days of creation is forgiven", () => {
+    // Created Mon: the week ends on day 7, after grace → 1 of 3 breaks it.
+    const monday = habit({ frequency: "x_per_week", timesPerWeek: 3, createdOn: "2026-11-30" });
+    expect(computeStreaks(monday, ["2026-11-30", "2026-12-07"], "2026-12-08").current).toBe(1);
+    // Created Sat: the week ends on day 2, inside grace → 0 of 2 is forgiven.
+    const saturday = habit({ frequency: "x_per_week", timesPerWeek: 3, createdOn: "2026-12-05" });
+    expect(computeStreaks(saturday, ["2026-12-07"], "2026-12-08").current).toBe(1);
   });
 });
 

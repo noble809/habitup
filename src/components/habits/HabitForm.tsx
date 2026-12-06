@@ -9,6 +9,7 @@ import { ChipInput } from "@/components/ui/Chip";
 import { Input } from "@/components/ui/Input";
 import { Toggle } from "@/components/ui/Toggle";
 import { cn } from "@/components/ui/cn";
+import { DEFAULT_GRACE_DAYS } from "@/lib/streaks";
 
 const EMOJI = ["🏃", "📚", "💧", "🧘", "🇪🇸", "🌙", "💪", "🥗", "🎸", "✍️", "💻", "🛏️"];
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -173,9 +174,9 @@ export function HabitForm({ inModal = false }: { inModal?: boolean }) {
 
       <p className="rounded-lg border-2 border-dashed border-sky bg-sky-soft p-4 text-body-m">
         <strong>
-          <span aria-hidden>🛟</span> 7-day grace period.
+          <span aria-hidden>🛟</span> {DEFAULT_GRACE_DAYS}-day grace period.
         </strong>{" "}
-        New habits get a week to settle in. Missing a day during that time won&apos;t reset your streak.
+        New habits get {DEFAULT_GRACE_DAYS} days to settle in. Missing a day during that time won&apos;t reset your streak.
       </p>
 
       {state?.error && (

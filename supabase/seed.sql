@@ -42,7 +42,7 @@ insert into public.habits (id, user_id, name, emoji, frequency, days_of_week, ti
   ('20000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-0000000000b1', 'Morning run',       '🏃', 'x_per_week', null,    3,    '5 km',           '07:00', true,  now() - interval '40 days'),
   ('20000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-0000000000b1', 'Read 20 pages',     '📚', 'daily',      null,    null, 'finish 12 books', null,   true,  now() - interval '30 days'),
   ('20000000-0000-0000-0000-000000000004', '00000000-0000-0000-0000-0000000000b1', 'Study Spanish',     '🇪🇸', 'weekdays',  null,    null, '15 min a day',   '18:30', true,  now() - interval '20 days'),
-  ('20000000-0000-0000-0000-000000000005', '00000000-0000-0000-0000-0000000000b1', 'No phone after 11pm','🌙', 'daily',     null,    null, null,             '22:45', false, now() - interval '4 days');
+  ('20000000-0000-0000-0000-000000000005', '00000000-0000-0000-0000-0000000000b1', 'No phone after 11pm','🌙', 'daily',     null,    null, null,             '22:45', false, now() - interval '1 day');
 
 -- Check-ins for the last N days (skipping a few so streaks look real)
 insert into public.check_ins (habit_id, user_id, date)
@@ -56,7 +56,7 @@ where h.user_id = '00000000-0000-0000-0000-0000000000b1'
     or (h.name = 'Morning run' and extract(isodow from d) in (1, 3, 5))
     or (h.name = 'Read 20 pages' and d::date > current_date - 16)
     or (h.name = 'Study Spanish' and extract(isodow from d) < 6 and d::date > current_date - 10)
-    or (h.name = 'No phone after 11pm' and d::date in (current_date - 3, current_date - 1))
+    or (h.name = 'No phone after 11pm' and d::date = current_date - 1)
   )
 on conflict do nothing;
 

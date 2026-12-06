@@ -23,6 +23,9 @@ import {
   type ISODate,
 } from "./dates";
 
+/** Days a new habit is forgiven for misses (creation day included). Matches the DB default. */
+export const DEFAULT_GRACE_DAYS = 3;
+
 export type Frequency = "daily" | "weekdays" | "x_per_week" | "custom";
 
 export interface StreakHabit {

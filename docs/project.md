@@ -55,7 +55,7 @@ Mainly students and young adults who want a simple, motivating way to organise t
 
 ### 5.4 Streaks (with grace period)
 - **Streak** = consecutive scheduled days the habit was completed.
-- **Grace period for new habits:** for the first **7 days** after a habit is created, a missed day does **not** reset the streak. The day shows as a "Grace" day on the calendar. *(The 7-day length is a design assumption and can be changed.)*
+- **Grace period for new habits:** for the first **3 days** after a habit is created (creation day included), a missed day does **not** reset the streak. The day shows as a "Grace" day on the calendar. *(Decided by Billy, 2026-12-06. Stored per habit in `grace_days`.)*
 - **After the grace period**, missing a scheduled day resets the streak to 0.
 - Days the habit isn't scheduled (for example weekends for a "weekdays" habit) neither count nor break the streak.
 - Track the **current streak** and the **best streak** for each habit.
@@ -129,7 +129,7 @@ habits (
   goal_target numeric, goal_unit text,
   reminder_time time,                 -- null = no reminder
   is_shared boolean default true,
-  grace_days int default 7,
+  grace_days int default 3,
   archived_at timestamptz,
   created_at timestamptz default now()
 )
@@ -214,7 +214,6 @@ Use the user's **timezone** to decide what "today" means.
 
 ## 11. Open questions
 
-- How long should the grace period be? The design uses 7 days.
 - Deadline for the school project?
 - Should XP/levels (shown in the sidebar mock-up) be a real feature or decoration?
 - Are reminders email only for now, or is browser push needed for the MVP?

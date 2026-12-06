@@ -98,7 +98,7 @@ Component names should match the Figma components (Button, Habit row → `HabitR
 
 ### Business logic
 - **Streaks** are calculated from `check_ins` in `src/lib/streaks.ts`. The rules are in project.md §5.4:
-  - A new habit has a grace period (`grace_days`, default 7) during which a missed scheduled day does not reset the streak.
+  - A new habit has a grace period (`grace_days`, default **3**, creation day included) during which a missed scheduled day does not reset the streak.
   - After the grace period, a missed scheduled day resets the streak to 0.
   - Days that aren't scheduled are ignored.
   - Today doesn't count as missed until it's over.
@@ -135,6 +135,5 @@ Google sign-in is configured in the Supabase dashboard (Auth → Providers → G
 
 ## Open questions (check with Billy)
 
-- Grace period length (docs assume 7 days).
 - Whether XP/levels are a real feature.
 - Whether reminders are email-only for the MVP.

@@ -1,0 +1,220 @@
+# HabitUp — Project
+
+> A web app that helps students and young adults build habits and stick to them.
+> School project, built solo by Billy. Design: see [design.md](./design.md) and the [Figma file](https://www.figma.com/design/TmN19u0XqCyfFQAitAsaXC).
+
+---
+
+## 1. Problem
+
+Many people want better habits, like exercising, reading or studying regularly. Starting is easy. Staying consistent is hard:
+
+- Motivation drops after a few days.
+- Progress is hard to see.
+- One missed day is often enough to make someone give up.
+
+## 2. Solution
+
+HabitUp lets users create their own habits, check them off each day in a few seconds, keep streaks going and set personal goals. Visual tools such as a consistency calendar and a weekly wrap show progress at a glance. Friends can follow each other's progress and cheer each other on.
+
+## 3. Audience
+
+Mainly students and young adults who want a simple, motivating way to organise their daily routine. The tone is playful and very animated, and the app is designed desktop first, then mobile.
+
+## 4. Objectives
+
+1. Make it easy to create and track habits.
+2. Encourage consistency through streaks and goals.
+3. Show progress clearly.
+4. Keep each user's data private and secure.
+
+---
+
+## 5. Features
+
+### 5.1 Accounts and auth
+- Sign up and sign in with **email + password** or **Google** (Supabase Auth).
+- Password reset by email.
+- Profile: display name, unique `@username`, avatar colour or initials.
+
+### 5.2 Habits
+- Create a habit with:
+  - an emoji icon
+  - a name
+  - a frequency: every day, weekdays, X times a week, or custom days
+  - an optional goal
+  - an optional reminder time
+  - a "share with friends" toggle
+- Edit, archive and delete habits.
+
+### 5.3 Daily check-ins
+- The Today screen lists today's habits, with to-do items first on mobile.
+- One tap on the check button marks a habit done for today. Tap again to undo.
+- Each check-in should take about two seconds and ends with a celebration animation.
+- Progress banner: "3 of 5 done today" with a ring.
+
+### 5.4 Streaks (with grace period)
+- **Streak** = consecutive scheduled days the habit was completed.
+- **Grace period for new habits:** for the first **7 days** after a habit is created, a missed day does **not** reset the streak. The day shows as a "Grace" day on the calendar. *(The 7-day length is a design assumption and can be changed.)*
+- **After the grace period**, missing a scheduled day resets the streak to 0.
+- Days the habit isn't scheduled (for example weekends for a "weekdays" habit) neither count nor break the streak.
+- Track the **current streak** and the **best streak** for each habit.
+- **"X times a week" habits** have no fixed days, so they're judged per week (Mon–Sun): a finished week with fewer check-ins than the target breaks the streak (outside grace); the current week is always "in progress". The streak number is the count of check-ins across the unbroken run of weeks. The week the habit was created only asks for as many check-ins as there were days left. *(Implementation decision — confirm with Billy.)*
+- Unscheduled days and days before the habit existed show as a neutral **"rest"** cell on calendars (no colour, muted number). This is an extra `CalendarDay` state not in Figma yet.
+
+### 5.5 Goals
+- An optional personal goal per habit, either a target count ("30 sessions this month") or a quantity ("Run 100 km this term").
+- Shown as a progress bar with an "on track" hint.
+
+### 5.6 Consistency calendar
+- A month grid per habit with states Done, Missed, Grace, Today and Future.
+- Stats: current streak, best streak, completion %, total check-ins.
+
+### 5.7 Reminders
+- A reminder time per habit.
+- Delivered as an email, plus a browser push notification if the user allows it.
+- The Today screen shows the "Next reminder" card.
+
+### 5.8 Accountability partners (friends)
+- Add friends by @username or email. They must accept the request.
+- Friends can see your **shared** habits, today's progress and streaks. Unshared habits stay private.
+- Send a **cheer** 🎉 to a friend who finished their day, or a **nudge** 👋 to one who hasn't.
+- A "Squad activity" feed shows friends' check-ins, streak milestones, cheers and new habits.
+
+### 5.9 Weekly wrap
+- A summary of the past week (Mon–Sun), shown as tappable story cards:
+  - total check-ins, compared with last week
+  - longest streak
+  - most consistent habit
+  - a day-by-day chart
+  - the habit that "needs some love", with a suggestion
+  - a squad leaderboard
+- "Share my wrap" button.
+
+---
+
+## 6. Tech stack
+
+| Layer | Choice |
+|---|---|
+| Framework | **Next.js** (App Router) + **TypeScript** |
+| Styling | Tailwind CSS using the tokens from design.md |
+| Animation | Framer Motion (+ a small confetti library, e.g. `canvas-confetti`) |
+| Backend / DB | **Supabase** (Postgres + Row Level Security) |
+| Auth | Supabase Auth: email/password + Google OAuth |
+| Reminders | Supabase scheduled function (pg_cron / Edge Function) that sends emails; Web Push for browser notifications |
+| Hosting | Vercel (frontend) + Supabase (backend) |
+
+## 7. Suggested data model (Supabase)
+
+```sql
+profiles (
+  id uuid primary key references auth.users,
+  username text unique not null,
+  display_name text,
+  avatar_color text,
+  timezone text default 'Europe/London',   -- needed to know what "today" is
+  created_at timestamptz default now()
+)
+
+habits (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid references profiles(id) on delete cascade,
+  name text not null,
+  emoji text not null,
+  frequency text not null,            -- 'daily' | 'weekdays' | 'x_per_week' | 'custom'
+  days_of_week int[],                 -- for 'custom' (0=Mon … 6=Sun)
+  times_per_week int,                 -- for 'x_per_week'
+  goal_text text,                     -- e.g. 'Run 100 km this term'
+  goal_target numeric, goal_unit text,
+  reminder_time time,                 -- null = no reminder
+  is_shared boolean default true,
+  grace_days int default 7,
+  archived_at timestamptz,
+  created_at timestamptz default now()
+)
+
+check_ins (
+  id uuid primary key default gen_random_uuid(),
+  habit_id uuid references habits(id) on delete cascade,
+  user_id uuid references profiles(id) on delete cascade,
+  date date not null,                 -- the user's local date
+  amount numeric,                     -- optional, for quantity goals
+  created_at timestamptz default now(),
+  unique (habit_id, date)
+)
+
+friendships (
+  id uuid primary key default gen_random_uuid(),
+  requester_id uuid references profiles(id) on delete cascade,
+  addressee_id uuid references profiles(id) on delete cascade,
+  status text not null default 'pending',   -- 'pending' | 'accepted' | 'declined'
+  created_at timestamptz default now(),
+  unique (requester_id, addressee_id)
+)
+
+reactions (                            -- cheers and nudges
+  id uuid primary key default gen_random_uuid(),
+  from_user uuid references profiles(id) on delete cascade,
+  to_user uuid references profiles(id) on delete cascade,
+  habit_id uuid references habits(id) on delete set null,
+  kind text not null,                  -- 'cheer' | 'nudge'
+  created_at timestamptz default now()
+)
+```
+
+Streaks are **calculated from `check_ins`** (for example in a SQL function or on the server), not stored. This keeps them correct if a user undoes a check-in. If that turns out slow, cache `current_streak` and `best_streak` on `habits`.
+
+### Row Level Security (privacy)
+- `profiles`: anyone signed in can read basic public fields (username, display name, avatar). Users can only update their own profile.
+- `habits` and `check_ins`: the owner has full access. Accepted friends can **read** them only when `habits.is_shared = true`.
+- `friendships`: only the two people involved can read a row. Only the addressee can accept or decline.
+- `reactions`: the sender can insert. Only the sender and receiver can read.
+
+### Streak algorithm (outline)
+```
+for each scheduled day d from today backwards:
+  if d == today and not checked in yet: skip (today isn't missed until it ends)
+  if checked in on d: streak += 1
+  else if d < habit.created_at + grace_days: continue   // grace day, streak kept
+  else: break                                           // missed → streak ends
+```
+Use the user's **timezone** to decide what "today" means.
+
+---
+
+## 8. Pages / routes
+
+| Route | Screen (Figma) |
+|---|---|
+| `/login`, `/signup` | 01 / M01 Sign in |
+| `/` (today) | 02 / M02 Today |
+| `/habits/[id]` | 03 / M03 Habit detail |
+| `/habits/new` (modal / sheet) | 04 / M04 New habit |
+| `/friends` | 05 / M05 Friends |
+| `/wrap` | 06 / M06 Weekly wrap |
+| `/habits`, `/calendar`, `/reminders`, `/settings` | Not designed yet |
+
+## 9. Milestones (suggested)
+
+1. **Setup:** Next.js + TS + Tailwind tokens, Supabase project, auth (email + Google), profiles.
+2. **Core:** create and edit habits, the Today screen, check-in and undo.
+3. **Streaks and calendar:** streak calculation with grace period, the habit detail page with the month grid and stats, goals.
+4. **Friends:** requests, shared progress, cheers and nudges, activity feed (with RLS policies tested).
+5. **Reminders:** scheduled emails and web push.
+6. **Weekly wrap:** weekly stats and story UI.
+7. **Polish:** animations, mobile layout, empty states, accessibility, deploy.
+
+## 10. Non-functional requirements
+
+- **Privacy and security:** RLS on every table, no service key in the browser, and only shared habits are visible to friends.
+- **Speed:** a check-in updates the UI instantly (optimistic) and syncs in the background.
+- **Responsive:** desktop first (1440), works down to 375px phones.
+- **Accessible:** keyboard navigable, 44px touch targets, honours `prefers-reduced-motion`.
+
+## 11. Open questions
+
+- How long should the grace period be? The design uses 7 days.
+- Deadline for the school project?
+- Should XP/levels (shown in the sidebar mock-up) be a real feature or decoration?
+- Are reminders email only for now, or is browser push needed for the MVP?

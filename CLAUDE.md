@@ -1,0 +1,140 @@
+# CLAUDE.md — HabitUp
+
+Guidance for Claude Code when working in this repository.
+
+HabitUp is a habit-tracking web app for students and young adults. It's a solo school project by Billy.
+
+**Read these first:**
+- `docs/project.md`: features, rules (streaks, grace period, privacy), data model, routes, milestones.
+- `docs/design.md`: tokens, typography, components, motion, and specs for every screen.
+- Figma, the source of truth for visuals: https://www.figma.com/design/TmN19u0XqCyfFQAitAsaXC
+
+If code and these docs disagree, ask Billy rather than guessing. Update the docs when a decision changes.
+
+---
+
+## Stack
+
+- **Next.js 16** (App Router) + **TypeScript** in strict mode. Read `node_modules/next/dist/docs/` before using unfamiliar APIs — v16 differs from older Next (e.g. `middleware.ts` is now `src/proxy.ts`, strict parallel-route matching).
+- `cacheComponents` is **off** on purpose: nearly every page reads the Supabase session cookie, so we use classic dynamic rendering.
+- **Tailwind CSS v4**, with the design tokens from `docs/design.md` in the `@theme` block of `src/styles/globals.css` (no `tailwind.config.ts`). Default Tailwind colours, radii and font sizes are reset, so only tokens work (`bg-violet`, `rounded-card`, `shadow-pop-md`, `text-h2`, `font-display`…). `pop-press` gives the squish press.
+- **Framer Motion** for animation, plus `canvas-confetti` for check-in bursts.
+- **Supabase** for Postgres, Auth (email + Google) and Row Level Security. Use `@supabase/ssr` for server and browser clients.
+- Fonts come from `next/font/google`: **Bricolage Grotesque** (headings, numbers) and **DM Sans** (body).
+- Package manager: **npm**. Hosting: Vercel.
+
+## Commands
+
+```bash
+npm install          # install dependencies
+npm run dev          # start dev server on http://localhost:3000
+npm run build        # production build (must pass before you call work done)
+npm run lint         # ESLint
+npm run typecheck    # next typegen && tsc --noEmit
+npm test             # unit tests (Vitest)
+
+# Supabase (CLI)
+npx supabase start                       # local Supabase (Docker)
+npx supabase migration new <name>        # new SQL migration
+npx supabase db reset                    # re-apply migrations + seed locally
+npm run db:types                         # regenerate src/lib/supabase/types.ts
+npx supabase test db                     # pgTAP RLS tests in supabase/tests/
+```
+
+If a script above doesn't exist yet, add it to `package.json` instead of skipping the check.
+
+## Project structure
+
+```
+src/
+  app/
+    (auth)/login/  (auth)/signup/      # sign-in screens
+    (app)/layout.tsx                   # sidebar (desktop) + tab bar (mobile)
+    (app)/page.tsx                     # Today
+    (app)/habits/[id]/page.tsx         # Habit detail
+    (app)/habits/new/                  # New habit full page (hard navigation)
+    @modal/(.)habits/new/              # New habit as modal (desktop) / sheet (mobile) — slot lives at the root layout
+    (app)/friends/page.tsx
+    (app)/wrap/page.tsx                # Weekly wrap
+    auth/callback/route.ts             # Supabase OAuth callback
+  components/
+    ui/          # design-system pieces: Button, Chip, Input, Avatar, StreakBadge,
+                 # CheckButton, CalendarDay, Toggle, ProgressBar, ProgressRing, Card
+    habits/      # HabitRow, HabitForm, ConsistencyCalendar, StatsCards, GoalCard
+    friends/     # FriendCard, FriendRequest, ActivityFeed
+    wrap/        # StoryCard, DayChart, Leaderboard
+    layout/      # Sidebar, TabBar, NavItem
+  lib/
+    supabase/    # server.ts, client.ts, middleware.ts (used by src/proxy.ts), types.ts (generated)
+    auth.ts      # getCurrentProfile() — the data access layer for the signed-in user
+    today.ts     # server-only queries for the Today screen
+    streaks.ts   # streak + grace-period logic (pure functions, unit tested)
+    dates.ts     # timezone-aware "today", week ranges
+  styles/globals.css
+supabase/
+  migrations/    # SQL schema + RLS policies
+  seed.sql
+docs/
+  project.md  design.md
+```
+
+Component names should match the Figma components (Button, Habit row → `HabitRow`, Check button → `CheckButton`, Calendar day → `CalendarDay`, Sidebar, Tab bar → `TabBar`, and so on).
+
+## Rules
+
+### Design
+- Use the tokens only. Don't hard-code hex values, ad-hoc shadows or font sizes. Colours come from the `ink / cream / violet / lime / flame / pink / sky / sun` palette and their `-soft` versions.
+- Follow the "sticker" look: 2px ink outline, and a hard shadow with no blur (`pop-sm` 2px, `pop-md` 4px, `pop-lg` 6px). Buttons are pills.
+- Habit icons are **emoji strings** stored in the DB, not an icon library.
+- Desktop first (1440), and every screen must work down to 375px. Below `md`, the sidebar becomes the bottom tab bar with the centre "+" button.
+- Every animation must respect `prefers-reduced-motion`. Use the motion specs in design.md §5 (pop press, check-in burst, flame flicker, stagger in).
+- Touch targets are at least 44px. Never show a state with colour alone (see design.md §8).
+
+### Data and privacy (most important)
+- **Every table has RLS enabled**, with policies in migrations. Never turn RLS off to "make it work".
+- Never ship the Supabase **service role key** to the browser. Only `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` are public.
+- Friends can only read habits where `is_shared = true` and the friendship is `accepted`. Write a test or SQL check for this policy.
+- Change the schema only through migration files in `supabase/migrations/`. Regenerate `types.ts` after each one.
+
+### Business logic
+- **Streaks** are calculated from `check_ins` in `src/lib/streaks.ts`. The rules are in project.md §5.4:
+  - A new habit has a grace period (`grace_days`, default 7) during which a missed scheduled day does not reset the streak.
+  - After the grace period, a missed scheduled day resets the streak to 0.
+  - Days that aren't scheduled are ignored.
+  - Today doesn't count as missed until it's over.
+- "Today" is always worked out in the **user's timezone** (`profiles.timezone`), never in server UTC.
+- A check-in is unique per `(habit_id, date)`. Tapping again undoes it.
+- Check-ins update the UI **optimistically** and roll back on error.
+- Keep `streaks.ts` and `dates.ts` pure and fully unit tested, including grace-period edges, weekday-only habits and timezone boundaries.
+
+### Code style
+- TypeScript strict. No `any` unless there's a comment explaining why.
+- Use Server Components by default. Add `"use client"` only for interactivity or animation.
+- Do mutations with Server Actions, and validate input with **zod**.
+- Keep components small and match the Figma variants as props (for example `<Button variant="primary|secondary|lime|ghost">`, `<CalendarDay state="done|missed|grace|today|future">`).
+- UI copy is friendly, short and encouraging (design.md §7). Never shame missed days.
+
+### Workflow
+- Before saying a task is done, run `npm run lint`, `npm run typecheck`, `npm test` and `npm run build`, and fix any failures.
+- Work in small commits with clear messages. One feature per branch or PR.
+- Don't add new dependencies without a reason. Prefer what's already in the stack.
+- Never commit `.env*` files. Keep `.env.example` up to date.
+
+## Environment variables
+
+```
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_ANON_KEY=
+SUPABASE_SERVICE_ROLE_KEY=        # server only: reminders job
+RESEND_API_KEY=                   # or other email provider, for reminders
+NEXT_PUBLIC_VAPID_PUBLIC_KEY=     # web push (optional)
+VAPID_PRIVATE_KEY=
+```
+
+Google sign-in is configured in the Supabase dashboard (Auth → Providers → Google), with the redirect URL set to `/auth/callback`.
+
+## Open questions (check with Billy)
+
+- Grace period length (docs assume 7 days).
+- Whether XP/levels are a real feature.
+- Whether reminders are email-only for the MVP.

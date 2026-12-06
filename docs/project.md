@@ -65,6 +65,11 @@ Mainly students and young adults who want a simple, motivating way to organise t
 ### 5.5 Goals
 - An optional personal goal per habit, either a target count ("30 sessions this month") or a quantity ("Run 100 km this term").
 - Shown as a progress bar with an "on track" hint.
+- **How it works (implementation decision, confirm with Billy):**
+  - A goal has an optional free-text label (`goal_text`, e.g. "Run 100 km this term") and an optional **target** over a **period**: this week, this month, or by a date (`goal_period` = `week` | `month` | `by_date`, with `goal_starts_on` / `goal_ends_on` for by-date goals).
+  - **Count goal** (no unit): progress = check-ins in the period. **Amount goal** (unit such as "km"): progress = sum of check-in amounts.
+  - To keep check-ins one tap, an amount goal sets how much one check-in is worth (`amount_per_check_in`, e.g. 5 km). It's copied onto `check_ins.amount` at check-in time, so editing it later doesn't rewrite history.
+  - "On track" = progress is at or above a straight line from 0 to the target across the period. Today isn't counted against you until it's over. Hints: "on track 🚀", "keep going 💪", "goal smashed 🎉".
 
 ### 5.6 Consistency calendar
 - A month grid per habit with states Done, Missed, Grace, Today and Future.
@@ -126,7 +131,10 @@ habits (
   days_of_week int[],                 -- for 'custom' (0=Mon … 6=Sun)
   times_per_week int,                 -- for 'x_per_week'
   goal_text text,                     -- e.g. 'Run 100 km this term'
-  goal_target numeric, goal_unit text,
+  goal_target numeric, goal_unit text,   -- unit null = count check-ins
+  goal_period text,                   -- 'week' | 'month' | 'by_date' (required with a target)
+  goal_starts_on date, goal_ends_on date,  -- for 'by_date'
+  amount_per_check_in numeric,        -- for amount goals: logged with each check-in
   reminder_time time,                 -- null = no reminder
   is_shared boolean default true,
   grace_days int default 3,
@@ -193,7 +201,9 @@ Use the user's **timezone** to decide what "today" means.
 | `/habits/new` (modal / sheet) | 04 / M04 New habit |
 | `/friends` | 05 / M05 Friends |
 | `/wrap` | 06 / M06 Weekly wrap |
-| `/habits`, `/calendar`, `/reminders`, `/settings` | Not designed yet |
+| `/habits/[id]/edit` | Edit habit (reuses the New habit form) + archive / delete. Not in Figma. |
+| `/habits` | My habits list (active + archived). Not in Figma, built simply. |
+| `/calendar`, `/reminders`, `/settings` | Not designed yet |
 
 ## 9. Milestones (suggested)
 

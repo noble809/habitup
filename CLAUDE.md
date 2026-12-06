@@ -51,7 +51,9 @@ src/
     (auth)/login/  (auth)/signup/      # sign-in screens
     (app)/layout.tsx                   # sidebar (desktop) + tab bar (mobile)
     (app)/page.tsx                     # Today
-    (app)/habits/[id]/page.tsx         # Habit detail
+    (app)/habits/page.tsx              # My habits list
+    (app)/habits/[id]/page.tsx         # Habit detail (view: components/habits/HabitDetailView)
+    (app)/habits/[id]/edit/page.tsx    # Edit, archive, delete
     (app)/habits/new/                  # New habit full page (hard navigation)
     @modal/(.)habits/new/              # New habit as modal (desktop) / sheet (mobile) — slot lives at the root layout
     (app)/friends/page.tsx
@@ -68,6 +70,10 @@ src/
     supabase/    # server.ts, client.ts, middleware.ts (used by src/proxy.ts), types.ts (generated)
     auth.ts      # getCurrentProfile() — the data access layer for the signed-in user
     today.ts     # server-only queries for the Today screen
+    habit-detail.ts  # server-only loader for Habit detail
+    friends.ts   # getFriendIds() (accepted friends)
+    goals.ts     # goal progress + "on track" (pure, unit tested)
+    habit-form.ts    # zod validation for New/Edit habit (pure, unit tested)
     streaks.ts   # streak + grace-period logic (pure functions, unit tested)
     dates.ts     # timezone-aware "today", week ranges
   styles/globals.css

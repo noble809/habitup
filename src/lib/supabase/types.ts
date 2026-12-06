@@ -47,6 +47,10 @@ export type Database = {
           goal_text: string | null;
           goal_target: number | null;
           goal_unit: string | null;
+          goal_period: string | null;
+          goal_starts_on: string | null;
+          goal_ends_on: string | null;
+          amount_per_check_in: number | null;
           reminder_time: string | null;
           is_shared: boolean;
           grace_days: number;
@@ -64,6 +68,10 @@ export type Database = {
           goal_text?: string | null;
           goal_target?: number | null;
           goal_unit?: string | null;
+          goal_period?: string | null;
+          goal_starts_on?: string | null;
+          goal_ends_on?: string | null;
+          amount_per_check_in?: number | null;
           reminder_time?: string | null;
           is_shared?: boolean;
           grace_days?: number;
@@ -81,6 +89,10 @@ export type Database = {
           goal_text?: string | null;
           goal_target?: number | null;
           goal_unit?: string | null;
+          goal_period?: string | null;
+          goal_starts_on?: string | null;
+          goal_ends_on?: string | null;
+          amount_per_check_in?: number | null;
           reminder_time?: string | null;
           is_shared?: boolean;
           grace_days?: number;

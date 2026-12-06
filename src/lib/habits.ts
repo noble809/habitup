@@ -1,6 +1,7 @@
 /** Shared habit helpers (pure, safe for client and server). */
 import { localDate, type ISODate } from "./dates";
 import type { Frequency, StreakHabit } from "./streaks";
+import { GOAL_PERIODS, goalTitle, type Goal, type GoalPeriod } from "./goals";
 import type { Tables } from "./supabase/types";
 
 export type HabitRowData = Tables<"habits">;
@@ -17,6 +18,25 @@ export function toStreakHabit(habit: HabitRowData, tz: string): StreakHabit {
     graceDays: habit.grace_days,
     createdOn: localDate(habit.created_at, tz),
   };
+}
+
+/** Structured goal for a habit, or null if it only has free text (or nothing). */
+export function toGoal(habit: HabitRowData): Goal | null {
+  if (habit.goal_target == null || !(GOAL_PERIODS as readonly string[]).includes(habit.goal_period ?? "")) return null;
+  return {
+    target: Number(habit.goal_target),
+    unit: habit.goal_unit,
+    period: habit.goal_period as GoalPeriod,
+    startsOn: habit.goal_starts_on,
+    endsOn: habit.goal_ends_on,
+  };
+}
+
+/** What to show after "Goal ·" on a habit row. */
+export function goalLabel(habit: HabitRowData): string | null {
+  if (habit.goal_text) return habit.goal_text;
+  const goal = toGoal(habit);
+  return goal ? goalTitle(goal) : null;
 }
 
 const WEEKDAY_SHORT = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];

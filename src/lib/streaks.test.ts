@@ -37,7 +37,7 @@ describe("computeStreaks: daily habits after grace", () => {
   const h = habit();
 
   it("is 0 with no check-ins", () => {
-    expect(computeStreaks(h, [], "2026-12-10")).toEqual({ current: 0, best: 0 });
+    expect(computeStreaks(h, [], "2026-12-10")).toEqual({ current: 0, best: 0, bestEndedOn: null });
   });
 
   it("counts consecutive days up to yesterday when today isn't done yet", () => {
@@ -52,16 +52,21 @@ describe("computeStreaks: daily habits after grace", () => {
 
   it("resets to 0 when yesterday was missed", () => {
     const days = ["2026-12-06", "2026-12-07", "2026-12-08"];
-    expect(computeStreaks(h, days, "2026-12-10")).toEqual({ current: 0, best: 3 });
+    expect(computeStreaks(h, days, "2026-12-10")).toEqual({ current: 0, best: 3, bestEndedOn: "2026-12-08" });
   });
 
   it("restarts after a miss and keeps the best streak", () => {
     const days = [...eachDay("2026-11-10", "2026-11-20"), "2026-12-09", "2026-12-10"];
-    expect(computeStreaks(h, days, "2026-12-10")).toEqual({ current: 2, best: 11 });
+    expect(computeStreaks(h, days, "2026-12-10")).toEqual({ current: 2, best: 11, bestEndedOn: "2026-11-20" });
   });
 
   it("ignores check-ins dated in the future", () => {
     expect(computeStreaks(h, ["2026-12-09", "2026-12-11"], "2026-12-10").current).toBe(1);
+  });
+
+  it("a tied best streak points at the most recent run", () => {
+    const days = ["2026-11-10", "2026-11-11", "2026-12-09", "2026-12-10"];
+    expect(computeStreaks(h, days, "2026-12-10")).toEqual({ current: 2, best: 2, bestEndedOn: "2026-12-10" });
   });
 
   it("ignores duplicate dates", () => {
@@ -162,7 +167,7 @@ describe("computeStreaks: custom days", () => {
 
   it("missing a scheduled day breaks it", () => {
     const days = ["2026-11-30", "2026-12-04", "2026-12-07"]; // missed Wed 2nd
-    expect(computeStreaks(h, days, "2026-12-08")).toEqual({ current: 2, best: 2 });
+    expect(computeStreaks(h, days, "2026-12-08")).toEqual({ current: 2, best: 2, bestEndedOn: "2026-12-07" });
   });
 });
 
@@ -181,7 +186,7 @@ describe("computeStreaks: x times a week", () => {
 
   it("a past week under target breaks it", () => {
     const days = ["2026-11-23", "2026-11-24", "2026-11-25", "2026-12-01", "2026-12-07"];
-    expect(computeStreaks(h, days, "2026-12-08")).toEqual({ current: 1, best: 3 });
+    expect(computeStreaks(h, days, "2026-12-08")).toEqual({ current: 1, best: 3, bestEndedOn: "2026-11-25" });
   });
 
   it("the creation week only asks for the days that were left", () => {

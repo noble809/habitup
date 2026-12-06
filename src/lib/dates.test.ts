@@ -4,6 +4,11 @@ import {
   daysBetween,
   eachDay,
   formatLongDate,
+  formatMonth,
+  monthKey,
+  parseMonth,
+  shiftMonth,
+  timeAgo,
   formatTime,
   isISODate,
   localDate,
@@ -129,5 +134,28 @@ describe("formatting", () => {
     expect(formatTime("18:30:00")).toBe("6:30 pm");
     expect(formatTime("00:05")).toBe("12:05 am");
     expect(formatTime("12:00")).toBe("12:00 pm");
+  });
+});
+
+describe("timeAgo", () => {
+  const now = new Date("2026-12-10T12:00:00Z");
+  it("formats relative times", () => {
+    expect(timeAgo("2026-12-10T11:59:30Z", now)).toBe("just now");
+    expect(timeAgo("2026-12-10T11:55:00Z", now)).toBe("5m ago");
+    expect(timeAgo("2026-12-10T10:00:00Z", now)).toBe("2h ago");
+    expect(timeAgo("2026-12-07T12:00:00Z", now)).toBe("3d ago");
+    expect(timeAgo("2026-11-01T12:00:00Z", now)).toBe("1 Nov");
+  });
+});
+
+describe("months", () => {
+  it("parses, shifts and formats months", () => {
+    expect(parseMonth("2026-12")).toEqual({ year: 2026, month: 12 });
+    expect(parseMonth("2026-13")).toBeNull();
+    expect(parseMonth(undefined)).toBeNull();
+    expect(shiftMonth({ year: 2026, month: 12 }, 1)).toEqual({ year: 2027, month: 1 });
+    expect(shiftMonth({ year: 2026, month: 1 }, -1)).toEqual({ year: 2025, month: 12 });
+    expect(monthKey({ year: 2026, month: 3 })).toBe("2026-03");
+    expect(formatMonth(2026, 12)).toBe("December 2026");
   });
 });

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { formatTime, timeAgo } from "@/lib/dates";
+import { LOCALE, t } from "@/lib/i18n";
 import { formatAmount } from "@/lib/goals";
 import type { HabitDetail } from "@/lib/habit-detail";
 import { DEFAULT_GRACE_DAYS } from "@/lib/streaks";
@@ -14,12 +15,15 @@ import { GoalCard } from "./GoalCard";
 import { StatsCards, type Stat } from "./StatsCards";
 import { ArchiveToggle } from "./HabitActions";
 
+const x = t.detail;
+const s = x.stats;
+
 function bestCaption(endedOn: string | null, today: string): string {
-  if (!endedOn) return "your record so far";
+  if (!endedOn) return s.bestSoFar;
   const sameMonth = endedOn.slice(0, 7) === today.slice(0, 7);
-  if (sameMonth) return "set this month";
-  const month = new Date(`${endedOn}T00:00:00Z`).toLocaleDateString("en-GB", { month: "long", timeZone: "UTC" });
-  return `set in ${month}`;
+  if (sameMonth) return s.bestThisMonth;
+  const month = new Date(`${endedOn}T00:00:00Z`).toLocaleDateString(LOCALE, { month: "long", timeZone: "UTC" });
+  return s.bestIn(month);
 }
 
 /** Presentational Habit detail screen (Figma 03 / M03). Data comes from getHabitDetail. */
@@ -29,18 +33,18 @@ export function HabitDetailView({ d }: { d: HabitDetail }) {
   const editHref = `/habits/${habit.id}/edit`;
   const sharedLabel = habit.is_shared
     ? d.friendCount > 0
-      ? `Shared with ${d.friendCount} ${d.friendCount === 1 ? "friend" : "friends"}`
-      : "Shared with friends"
-    : "Private";
+      ? x.sharedWith(d.friendCount)
+      : x.sharedWithFriends
+    : t.common.private;
 
   const stats: Stat[] = [
-    { label: "Current streak", icon: "🔥", value: String(d.streak.current), caption: "days in a row", tone: "flame-soft" },
-    { label: "Best streak", icon: "🏆", value: String(d.streak.best), caption: bestCaption(d.streak.bestEndedOn, d.today), tone: "sun" },
-    { label: "Completion", value: `${d.completion}%`, caption: "since you started", tone: "sky-soft" },
+    { label: s.current, icon: "🔥", value: String(d.streak.current), caption: s.currentCaption, tone: "flame-soft" },
+    { label: s.best, icon: "🏆", value: String(d.streak.best), caption: bestCaption(d.streak.bestEndedOn, d.today), tone: "sun" },
+    { label: s.completion, value: `${d.completion} %`, caption: s.completionCaption, tone: "sky-soft" },
     {
-      label: "Total check-ins",
+      label: s.total,
       value: String(d.totalCheckIns),
-      caption: habit.goal_unit && d.totalAmount > 0 ? `≈ ${formatAmount(d.totalAmount)} ${habit.goal_unit}` : "and counting",
+      caption: habit.goal_unit && d.totalAmount > 0 ? `≈ ${formatAmount(d.totalAmount)} ${habit.goal_unit}` : s.totalCaption,
       tone: "pink-soft",
     },
   ];
@@ -51,17 +55,17 @@ export function HabitDetailView({ d }: { d: HabitDetail }) {
     <div className="pb-20 md:pb-0">
       {/* Mobile top bar */}
       <div className="mb-5 flex items-center justify-between md:hidden">
-        <Link href="/habits" aria-label="Back to My habits" className="flex size-11 items-center justify-center rounded-pill border-2 border-ink bg-white">
+        <Link href="/habits" aria-label={x.back} className="flex size-11 items-center justify-center rounded-pill border-2 border-ink bg-white">
           ←
         </Link>
-        <span className="text-body-m font-bold text-ink-soft">Habit</span>
-        <Link href={editHref} aria-label="Edit habit" className="flex size-11 items-center justify-center rounded-pill border-2 border-ink bg-white">
+        <span className="text-body-m font-bold text-ink-soft">{x.habit}</span>
+        <Link href={editHref} aria-label={x.edit} className="flex size-11 items-center justify-center rounded-pill border-2 border-ink bg-white">
           ⋯
         </Link>
       </div>
 
       <Link href="/habits" className="mb-5 hidden w-fit items-center gap-2 text-body-m font-bold text-ink-soft hover:text-ink md:flex">
-        ← My habits
+        {x.backLink}
       </Link>
 
       <header className="mb-6 flex flex-col gap-5 md:mb-8 md:flex-row md:items-center md:justify-between">
@@ -82,7 +86,7 @@ export function HabitDetailView({ d }: { d: HabitDetail }) {
               {d.frequencyLabel}
               {habit.reminder_time && <> · <span aria-hidden>⏰</span> {formatTime(habit.reminder_time)}</>}
               {" · "}
-              {habit.is_shared ? <><span aria-hidden>👀</span> {d.friendCount} friends</> : <><span aria-hidden>🔒</span> Private</>}
+              {habit.is_shared ? <><span aria-hidden>👀</span> {x.friendsCount(d.friendCount)}</> : <><span aria-hidden>🔒</span> {t.common.private}</>}
             </p>
             <div className="mt-3 hidden flex-wrap gap-2 md:flex">
               <Chip>{d.frequencyLabel}</Chip>
@@ -99,7 +103,7 @@ export function HabitDetailView({ d }: { d: HabitDetail }) {
         </div>
         <div className="hidden shrink-0 items-start gap-3 md:flex">
           <ButtonLink href={editHref} variant="secondary">
-            Edit
+            {t.common.edit}
           </ButtonLink>
           {canCheckIn && <DoneTodayButton habitId={habit.id} done={d.doneToday} />}
         </div>
@@ -108,7 +112,7 @@ export function HabitDetailView({ d }: { d: HabitDetail }) {
       {archived && (
         <Card tone="sky-soft" className="mb-6 flex flex-col gap-3 border-dashed sm:flex-row sm:items-center sm:justify-between">
           <p className="text-body-m">
-            <strong>This habit is archived.</strong> It&apos;s hidden from Today, and its history is safe.
+            <strong>{x.archivedTitle}</strong> {x.archivedBody}
           </p>
           <ArchiveToggle habitId={habit.id} archived />
         </Card>
@@ -124,25 +128,24 @@ export function HabitDetailView({ d }: { d: HabitDetail }) {
 
           <Card tone="violet-soft">
             <h2 className="font-display text-h3">
-              <span aria-hidden>🛟</span> How streaks work
+              <span aria-hidden>🛟</span> {x.howStreaks}
             </h2>
             <p className="mt-2 text-body-m text-ink-soft">
-              New habits get a {habit.grace_days || DEFAULT_GRACE_DAYS} day grace period, so a missed day won&apos;t reset your
-              streak while you settle in.
+              {x.graceIntro(habit.grace_days || DEFAULT_GRACE_DAYS)}
               {d.graceDaysLeft > 0 && (
                 <strong className="text-ink">
                   {" "}
-                  You have {d.graceDaysLeft} {d.graceDaysLeft === 1 ? "day" : "days"} left.
+                  {x.graceLeft(d.graceDaysLeft)}
                 </strong>
               )}{" "}
-              After that, miss a scheduled day and the streak starts again. Rest days never count.
+              {x.graceAfter}
             </p>
           </Card>
 
           {habit.is_shared && (
             <Card className="hidden md:block">
               <h2 className="font-display text-h3">
-                <span aria-hidden>👀</span> Your hype squad
+                <span aria-hidden>👀</span> {x.squad}
               </h2>
               {d.squad.length > 0 ? (
                 <>
@@ -153,16 +156,16 @@ export function HabitDetailView({ d }: { d: HabitDetail }) {
                   </div>
                   <p className="mt-3 text-label font-normal text-ink-soft">
                     {d.latestCheer
-                      ? `${d.latestCheer.name} cheered you on ${timeAgo(d.latestCheer.at)} 🎉`
-                      : "They can see this habit and cheer you on."}
+                      ? x.cheered(d.latestCheer.name, timeAgo(d.latestCheer.at))
+                      : x.squadCanSee}
                   </p>
                 </>
               ) : (
                 <p className="mt-2 text-body-m text-ink-soft">
                   <Link href="/friends" className="font-bold text-violet hover:underline">
-                    Add friends
+                    {x.addFriends}
                   </Link>{" "}
-                  so someone can hype you up.
+                  {x.addFriendsRest}
                 </p>
               )}
             </Card>

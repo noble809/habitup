@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { cn } from "./cn";
 
 /** 🔥 + days. Faded when the streak is 0; the flame flickers while alive. */
@@ -11,7 +12,7 @@ export function StreakBadge({ days, className }: { days: number; className?: str
         !alive && "opacity-50",
         className,
       )}
-      aria-label={`${days} day streak`}
+      aria-label={t.common.streakAria(days)}
     >
       <span aria-hidden className={cn("inline-block", alive && "motion-safe:animate-flicker")}>
         🔥

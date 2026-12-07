@@ -6,6 +6,8 @@
  * so daylight-saving changes can never shift a day.
  */
 
+import { LOCALE, t } from "./i18n";
+
 export type ISODate = string;
 
 const ISO_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -124,50 +126,49 @@ export function dayOfMonth(iso: ISODate): number {
   return Number(iso.slice(8, 10));
 }
 
-/** "THURSDAY · 10 DECEMBER" style header label. */
+/** "Jeudi · 10 décembre" style header label (shown uppercase). */
 export function formatLongDate(iso: ISODate): string {
   const d = toUTC(iso);
-  const weekday = d.toLocaleDateString("en-GB", { weekday: "long", timeZone: "UTC" });
-  const dayMonth = d.toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" });
+  const weekday = t.dates.weekdaysLong[weekdayIndex(iso)];
+  const dayMonth = d.toLocaleDateString(LOCALE, { day: "numeric", month: "long", timeZone: "UTC" });
   return `${weekday} · ${dayMonth}`;
 }
 
 export function greetingFor(hour: number): string {
-  if (hour < 5) return "Up late";
-  if (hour < 12) return "Good morning";
-  if (hour < 18) return "Good afternoon";
-  return "Good evening";
+  if (hour < 5) return t.dates.upLate;
+  if (hour < 12) return t.dates.morning;
+  if (hour < 18) return t.dates.afternoon;
+  return t.dates.evening;
 }
 
-/** "18:30:00" → "6:30 pm" */
+/** "18:30:00" → "18h30", "07:05" → "7h05" (French 24-hour style). */
 export function formatTime(time: string): string {
   const [h, m] = time.split(":").map(Number);
-  const suffix = h >= 12 ? "pm" : "am";
-  const hour12 = h % 12 === 0 ? 12 : h % 12;
-  return `${hour12}:${String(m).padStart(2, "0")} ${suffix}`;
+  return `${h}h${String(m).padStart(2, "0")}`;
 }
 
-/** "just now", "5m ago", "2h ago", "3d ago", then a short date. */
+/** "à l'instant", "il y a 5 min", "il y a 2 h", "il y a 3 j", then a short date. */
 export function timeAgo(instant: string | Date, now: Date = new Date()): string {
   const then = typeof instant === "string" ? new Date(instant) : instant;
   const secs = Math.max(0, Math.round((now.getTime() - then.getTime()) / 1000));
-  if (secs < 60) return "just now";
+  if (secs < 60) return t.dates.justNow;
   const mins = Math.floor(secs / 60);
-  if (mins < 60) return `${mins}m ago`;
+  if (mins < 60) return t.dates.minutesAgo(mins);
   const hours = Math.floor(mins / 60);
-  if (hours < 24) return `${hours}h ago`;
+  if (hours < 24) return t.dates.hoursAgo(hours);
   const days = Math.floor(hours / 24);
-  if (days < 7) return `${days}d ago`;
-  return then.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+  if (days < 7) return t.dates.daysAgo(days);
+  return `le ${then.toLocaleDateString(LOCALE, { day: "numeric", month: "short", timeZone: "UTC" })}`;
 }
 
-/** "December 2026" */
+/** "Décembre 2026" */
 export function formatMonth(year: number, month: number): string {
-  return new Date(Date.UTC(year, month - 1, 1)).toLocaleDateString("en-GB", {
+  const label = new Date(Date.UTC(year, month - 1, 1)).toLocaleDateString(LOCALE, {
     month: "long",
     year: "numeric",
     timeZone: "UTC",
   });
+  return label.charAt(0).toUpperCase() + label.slice(1);
 }
 
 /** Parses "YYYY-MM" into { year, month }, or null. */

@@ -77,6 +77,7 @@ src/
     habit-form.ts    # zod validation for New/Edit habit (pure, unit tested)
     streaks.ts   # streak + grace-period logic (pure functions, unit tested)
     dates.ts     # timezone-aware "today", week ranges
+    i18n/        # fr.ts (all UI copy) + index.ts (`t`, LOCALE). French only for now
   styles/globals.css
 supabase/
   migrations/    # SQL schema + RLS policies
@@ -121,6 +122,7 @@ Component names should match the Figma components (Button, Habit row → `HabitR
 - Do mutations with Server Actions, and validate input with **zod**.
 - Keep components small and match the Figma variants as props (for example `<Button variant="primary|secondary|lime|ghost">`, `<CalendarDay state="done|missed|grace|today|future">`).
 - UI copy is friendly, short and encouraging (design.md §7). Never shame missed days.
+- The UI is in **French** (informal "tu", gender-neutral wording). Never hard-code user-facing text in components: add it to `src/lib/i18n/fr.ts` and use `t.…`. Format dates with `LOCALE` from `@/lib/i18n`. English can be added later as `en.ts` typed `Messages`.
 
 ### Workflow
 - Before saying a task is done, run `npm run lint`, `npm run typecheck`, `npm test` and `npm run build`, and fix any failures.

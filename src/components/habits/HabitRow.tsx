@@ -7,6 +7,7 @@ import type { TodayHabit } from "@/lib/habits";
 import { CheckButton } from "@/components/ui/CheckButton";
 import { StreakBadge } from "@/components/ui/StreakBadge";
 import { cn } from "@/components/ui/cn";
+import { t } from "@/lib/i18n";
 
 export function HabitRow({
   habit,
@@ -21,9 +22,9 @@ export function HabitRow({
   const streak = habit.streakBefore + (done ? 1 : 0);
   const meta =
     habit.graceDaysLeft > 0
-      ? `New · grace period ${habit.graceDaysLeft} ${habit.graceDaysLeft === 1 ? "day" : "days"} left`
+      ? t.habitRow.graceLeft(habit.graceDaysLeft)
       : habit.goalText
-        ? `Goal · ${habit.goalText}`
+        ? `${t.common.goalPrefix} · ${habit.goalText}`
         : habit.frequencyLabel;
 
   return (
@@ -61,7 +62,7 @@ export function HabitRow({
       <div className="relative z-10">
         <CheckButton
           done={done}
-          label={done ? `Undo ${habit.name} for today` : `Check in ${habit.name}`}
+          label={done ? t.habitRow.undo(habit.name) : t.habitRow.check(habit.name)}
           onCheck={(el) => {
             if (!done) setBursts((n) => n + 1);
             onToggle(el);

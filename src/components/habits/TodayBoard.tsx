@@ -7,19 +7,20 @@ import type { TodayHabit } from "@/lib/habits";
 import { burstFrom } from "@/lib/confetti";
 import { ProgressRing } from "@/components/ui/ProgressRing";
 import { ButtonLink } from "@/components/ui/Button";
+import { t } from "@/lib/i18n";
 import { HabitRow } from "./HabitRow";
+
+const e = t.today.encouragement;
 
 type Toggle = { id: string; done: boolean };
 
 function encouragement(done: number, total: number, streak: number): string {
   const left = total - done;
-  if (total === 0) return "Nothing scheduled today. Enjoy the rest day! 🌴";
-  if (left === 0) return "All done! Every streak is safe for today. 🎉";
-  if (done === 0) return "Fresh day, fresh start. Tap a circle to check in.";
-  const more = left === 1 ? "One more" : left === 2 ? "Two more" : `${left} more`;
-  return streak > 0
-    ? `${more} to go and your ${streak} day streak lives on. You've got this! 💪`
-    : `${more} to go. You've got this! 💪`;
+  if (total === 0) return e.rest;
+  if (left === 0) return e.allDone;
+  if (done === 0) return e.fresh;
+  const more = e.more(left);
+  return streak > 0 ? e.withStreak(more, streak) : e.noStreak(more);
 }
 
 export function TodayBoard({
@@ -56,7 +57,7 @@ export function TodayBoard({
   return (
     <>
       <section
-        aria-label="Today's progress"
+        aria-label={t.today.progressAria}
         className="relative flex items-center gap-4 rounded-xl border-2 border-ink bg-violet p-4 text-white shadow-pop-lg md:gap-8 md:px-9 md:py-8"
       >
         <ProgressRing
@@ -67,7 +68,7 @@ export function TodayBoard({
         />
         <div className="min-w-0 flex-1">
           <h2 className="font-display text-h2 md:text-h1">
-            {done} of {total} done today
+            {t.today.doneOfTotal(done, total)}
           </h2>
           <p className="mt-1 text-body-m md:text-body-l" aria-live="polite">
             {encouragement(done, total, topStreak)}
@@ -83,7 +84,7 @@ export function TodayBoard({
             <span className="font-display text-number">
               <span aria-hidden className="inline-block motion-safe:animate-flicker">🔥</span> {topStreak}
             </span>
-            <span className="block text-caps uppercase">Day streak</span>
+            <span className="block text-caps uppercase">{t.common.dayStreak}</span>
           </motion.div>
         )}
       </section>
@@ -92,9 +93,9 @@ export function TodayBoard({
         <section aria-labelledby="todays-habits">
           <div className="mb-3 flex items-baseline justify-between gap-2">
             <h2 id="todays-habits" className="font-display text-h2">
-              Today&apos;s habits
+              {t.today.todaysHabits}
             </h2>
-            <span className="hidden text-label font-normal text-ink-soft sm:inline">Tap the circle to check in</span>
+            <span className="hidden text-label font-normal text-ink-soft sm:inline">{t.today.tapCircle}</span>
           </div>
 
           {error && (
@@ -108,10 +109,10 @@ export function TodayBoard({
               <p className="text-h2" aria-hidden>
                 🌱
               </p>
-              <p className="mt-2 font-display text-h3">Nothing to check in today</p>
-              <p className="mt-1 text-body-m text-ink-soft">Start small. One tiny habit is all it takes.</p>
+              <p className="mt-2 font-display text-h3">{t.today.emptyTitle}</p>
+              <p className="mt-1 text-body-m text-ink-soft">{t.common.startSmall}</p>
               <ButtonLink href="/habits/new" className="mt-5">
-                + New habit
+                {t.common.newHabit}
               </ButtonLink>
             </div>
           ) : (

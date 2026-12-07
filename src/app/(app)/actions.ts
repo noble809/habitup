@@ -7,6 +7,9 @@ import { getCurrentProfile } from "@/lib/auth";
 import { safeTimezone, todayIn } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
 import { parseHabitForm } from "@/lib/habit-form";
+import { t } from "@/lib/i18n";
+
+const msg = t.actions;
 
 export type ActionResult = { ok: true } | { ok: false; error: string };
 
@@ -23,7 +26,7 @@ const checkInSchema = z.object({
  */
 export async function setCheckIn(input: z.input<typeof checkInSchema>): Promise<ActionResult> {
   const parsed = checkInSchema.safeParse(input);
-  if (!parsed.success) return { ok: false, error: "That didn't look right. Try again?" };
+  if (!parsed.success) return { ok: false, error: msg.invalid };
 
   const profile = await getCurrentProfile();
   const supabase = await createClient();
@@ -39,7 +42,7 @@ export async function setCheckIn(input: z.input<typeof checkInSchema>): Promise<
       .eq("id", habitId)
       .eq("user_id", profile.id)
       .maybeSingle();
-    if (!habit) return { ok: false, error: "That habit doesn't exist." };
+    if (!habit) return { ok: false, error: msg.habitMissing };
     const amount = habit.goal_unit ? habit.amount_per_check_in : null;
     ({ error } = await supabase
       .from("check_ins")
@@ -48,7 +51,7 @@ export async function setCheckIn(input: z.input<typeof checkInSchema>): Promise<
     ({ error } = await supabase.from("check_ins").delete().eq("habit_id", habitId).eq("date", date));
   }
 
-  if (error) return { ok: false, error: "Couldn't save that check-in. Try again?" };
+  if (error) return { ok: false, error: msg.checkInFailed };
   revalidatePath("/", "layout");
   return { ok: true };
 }
@@ -64,7 +67,7 @@ export async function createHabit(_prev: HabitFormState, formData: FormData): Pr
 
   const supabase = await createClient();
   const { error } = await supabase.from("habits").insert({ ...parsed.fields, user_id: profile.id });
-  if (error) return { error: "Couldn't create that habit. Try again?" };
+  if (error) return { error: msg.createFailed };
   revalidatePath("/", "layout");
   redirect("/");
 }
@@ -73,7 +76,7 @@ const habitIdSchema = z.uuid();
 
 /** Bound with the habit id: `updateHabit.bind(null, id)`. */
 export async function updateHabit(habitId: string, _prev: HabitFormState, formData: FormData): Promise<HabitFormState> {
-  if (!habitIdSchema.safeParse(habitId).success) return { error: "That habit doesn't exist." };
+  if (!habitIdSchema.safeParse(habitId).success) return { error: msg.habitMissing };
   const profile = await getCurrentProfile();
   const supabase = await createClient();
 
@@ -83,20 +86,20 @@ export async function updateHabit(habitId: string, _prev: HabitFormState, formDa
     .eq("id", habitId)
     .eq("user_id", profile.id)
     .maybeSingle();
-  if (!existing) return { error: "That habit doesn't exist." };
+  if (!existing) return { error: msg.habitMissing };
 
   const keepStart = existing.goal_period === "by_date" ? existing.goal_starts_on : null;
   const parsed = parseHabitForm(formData, todayIn(profile.timezone), keepStart);
   if (!parsed.ok) return { fieldErrors: parsed.fieldErrors };
 
   const { error } = await supabase.from("habits").update(parsed.fields).eq("id", habitId).eq("user_id", profile.id);
-  if (error) return { error: "Couldn't save your changes. Try again?" };
+  if (error) return { error: msg.saveFailed };
   revalidatePath("/", "layout");
   redirect(`/habits/${habitId}`);
 }
 
 export async function setArchived(habitId: string, archived: boolean): Promise<ActionResult> {
-  if (!habitIdSchema.safeParse(habitId).success) return { ok: false, error: "That habit doesn't exist." };
+  if (!habitIdSchema.safeParse(habitId).success) return { ok: false, error: msg.habitMissing };
   const profile = await getCurrentProfile();
   const supabase = await createClient();
   const { error } = await supabase
@@ -104,18 +107,18 @@ export async function setArchived(habitId: string, archived: boolean): Promise<A
     .update({ archived_at: archived ? new Date().toISOString() : null })
     .eq("id", habitId)
     .eq("user_id", profile.id);
-  if (error) return { ok: false, error: "Couldn't update that habit. Try again?" };
+  if (error) return { ok: false, error: msg.updateFailed };
   revalidatePath("/", "layout");
   return { ok: true };
 }
 
 /** Permanently deletes a habit and its check-ins. The UI confirms first. */
 export async function deleteHabit(habitId: string): Promise<ActionResult> {
-  if (!habitIdSchema.safeParse(habitId).success) return { ok: false, error: "That habit doesn't exist." };
+  if (!habitIdSchema.safeParse(habitId).success) return { ok: false, error: msg.habitMissing };
   const profile = await getCurrentProfile();
   const supabase = await createClient();
   const { error } = await supabase.from("habits").delete().eq("id", habitId).eq("user_id", profile.id);
-  if (error) return { ok: false, error: "Couldn't delete that habit. Try again?" };
+  if (error) return { ok: false, error: msg.deleteFailed };
   revalidatePath("/", "layout");
   redirect("/habits");
 }
@@ -129,13 +132,13 @@ const reactionSchema = z.object({
 
 export async function sendReaction(input: z.input<typeof reactionSchema>): Promise<ActionResult> {
   const parsed = reactionSchema.safeParse(input);
-  if (!parsed.success) return { ok: false, error: "That didn't look right." };
+  if (!parsed.success) return { ok: false, error: msg.invalidShort };
   const profile = await getCurrentProfile();
   const supabase = await createClient();
   const { error } = await supabase
     .from("reactions")
     .insert({ from_user: profile.id, to_user: parsed.data.toUser, kind: parsed.data.kind });
-  if (error) return { ok: false, error: "Couldn't send that. Try again?" };
+  if (error) return { ok: false, error: msg.sendFailed };
   return { ok: true };
 }
 

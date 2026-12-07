@@ -1,4 +1,5 @@
 import type { DayState } from "@/lib/streaks";
+import { t } from "@/lib/i18n";
 import { cn } from "./cn";
 
 const styles: Record<DayState, string> = {
@@ -10,14 +11,7 @@ const styles: Record<DayState, string> = {
   off: "bg-transparent text-ink-soft/60",
 };
 
-const labels: Record<DayState, string> = {
-  done: "done",
-  missed: "missed",
-  grace: "grace day",
-  today: "today",
-  future: "upcoming",
-  off: "rest day",
-};
+const labels: Record<DayState, string> = t.calendar.dayStates;
 
 const sizes = {
   sm: "size-10 rounded-sm",

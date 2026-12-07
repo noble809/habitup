@@ -2,6 +2,9 @@ import { Logo } from "@/components/ui/Logo";
 import { CalendarDay } from "@/components/ui/CalendarDay";
 import { StreakBadge } from "@/components/ui/StreakBadge";
 import { Avatar } from "@/components/ui/Avatar";
+import { t } from "@/lib/i18n";
+
+const a = t.auth;
 
 function MockHabit({ emoji, name, goal, done, className }: { emoji: string; name: string; goal: string; done: boolean; className: string }) {
   return (
@@ -35,22 +38,22 @@ export function AuthHero() {
       <div className="relative">
         <Logo tone="white" />
         <h1 className="mt-10 max-w-[420px] font-display text-display-l md:mt-16 md:text-display-xl">
-          Small habits. Big glow-up.
+          {a.heroTitle}
         </h1>
         <p className="mt-4 max-w-[400px] text-body-m md:text-body-l">
-          Check in daily in seconds, grow your streaks and hype up your friends.
+          {a.heroBlurb}
         </p>
       </div>
 
       <div aria-hidden className="relative mt-8 hidden h-[480px] md:block">
         <div className="absolute top-0 right-6 z-10 rotate-[-8deg] rounded-lg border-[2.5px] border-ink bg-flame px-6 py-3 text-center shadow-pop-md lg:right-0">
           <p className="font-display text-number">🔥 42</p>
-          <p className="text-caps uppercase">Day streak</p>
+          <p className="text-caps uppercase">{t.common.dayStreak}</p>
         </div>
-        <MockHabit emoji="🏃" name="Morning run" goal="Goal · 5 km" done className="top-20 left-4 rotate-[3deg]" />
-        <MockHabit emoji="🇪🇸" name="Study Spanish" goal="Goal · 15 min" done={false} className="top-52 left-24 rotate-[-3deg]" />
+        <MockHabit emoji="🏃" name={a.heroHabitRun} goal={a.heroGoalRun} done className="top-20 left-4 rotate-[3deg]" />
+        <MockHabit emoji="🇪🇸" name={a.heroHabitSpanish} goal={a.heroGoalSpanish} done={false} className="top-52 left-24 rotate-[-3deg]" />
         <div className="absolute top-[380px] left-8 flex rotate-[2deg] items-center gap-2 rounded-pill border-2 border-ink bg-white py-2 pr-5 pl-2 text-label text-ink shadow-pop-md">
-          <Avatar name="Maya" color="pink" size="sm" /> Maya cheered you on 🎉
+          <Avatar name="Maya" color="pink" size="sm" /> {a.heroCheer}
         </div>
         <div className="absolute top-[420px] left-56 flex -rotate-2 gap-2 rounded-lg border-2 border-ink bg-white p-3 text-ink shadow-pop-md">
           {[8, 9, 10].map((d) => (

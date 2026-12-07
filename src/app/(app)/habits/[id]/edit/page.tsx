@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { updateHabit } from "@/app/(app)/actions";
 import { getCurrentProfile } from "@/lib/auth";
+import { t } from "@/lib/i18n";
 import { createClient } from "@/lib/supabase/server";
 import { HabitForm } from "@/components/habits/HabitForm";
 import { ArchiveToggle, DeleteHabitButton } from "@/components/habits/HabitActions";
 
-export const metadata: Metadata = { title: "Edit habit" };
+export const metadata: Metadata = { title: t.manage.editMeta };
 
 export default async function EditHabitPage({ params }: PageProps<"/habits/[id]/edit">) {
   const { id } = await params;
@@ -24,10 +25,10 @@ export default async function EditHabitPage({ params }: PageProps<"/habits/[id]/
 
       <section aria-labelledby="manage" className="rounded-xl border-2 border-dashed border-ink p-5 md:p-6">
         <h2 id="manage" className="font-display text-h3">
-          Take a break?
+          {t.manage.breakTitle}
         </h2>
         <p className="mt-1 text-body-m text-ink-soft">
-          Archiving hides this habit from Today but keeps every check-in. You can bring it back any time.
+          {t.manage.breakBody}
         </p>
         <div className="mt-4 flex flex-col items-start gap-3">
           <ArchiveToggle habitId={habit.id} archived={Boolean(habit.archived_at)} />

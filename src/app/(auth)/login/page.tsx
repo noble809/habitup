@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SignInForm } from "@/components/auth/AuthForms";
 import { GoogleButton, OrDivider } from "@/components/auth/GoogleButton";
+import { t } from "@/lib/i18n";
 
-export const metadata: Metadata = { title: "Sign in" };
+export const metadata: Metadata = { title: t.auth.loginMeta };
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const params = await searchParams;
@@ -12,21 +13,21 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
     <>
       <h2 className="font-display text-h1">
-        Welcome back <span aria-hidden>👋</span>
+        {t.auth.loginTitle} <span aria-hidden>👋</span>
       </h2>
-      <p className="mt-2 mb-6 text-body-m text-ink-soft">Your streaks missed you.</p>
+      <p className="mt-2 mb-6 text-body-m text-ink-soft">{t.auth.loginSubtitle}</p>
       {failed && (
         <p role="alert" className="mb-4 rounded-md border-2 border-ink bg-pink-soft px-4 py-2 text-label">
-          That sign-in didn&apos;t go through. Give it another go?
+          {t.auth.signInFailed}
         </p>
       )}
       <GoogleButton next={next} />
       <OrDivider />
       <SignInForm next={next} />
       <p className="mt-6 text-body-m text-ink-soft">
-        New here?{" "}
+        {t.auth.newHere}{" "}
         <Link href="/signup" className="font-bold text-violet hover:underline">
-          Create an account
+          {t.auth.createAccountLink}
         </Link>
       </p>
     </>

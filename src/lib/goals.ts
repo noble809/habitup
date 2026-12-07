@@ -7,6 +7,7 @@
  *   across the period. Today isn't counted against you until it's over.
  */
 import { addDays, daysBetween, startOfWeek, type ISODate } from "./dates";
+import { LOCALE, t } from "./i18n";
 
 export type GoalPeriod = "week" | "month" | "by_date";
 export const GOAL_PERIODS: readonly GoalPeriod[] = ["week", "month", "by_date"];
@@ -82,14 +83,6 @@ export function goalProgress(goal: Goal, checkIns: Iterable<GoalCheckIn>, today:
   else if (today > end) status = "ended";
   else status = current + 1e-9 >= expected ? "on_track" : "behind";
 
-  const hints: Record<GoalStatus, string> = {
-    done: "goal smashed 🎉",
-    on_track: "on track 🚀",
-    behind: "keep going 💪",
-    not_started: "starts soon",
-    ended: "this goal has ended",
-  };
-
   return {
     current,
     target: goal.target,
@@ -97,20 +90,20 @@ export function goalProgress(goal: Goal, checkIns: Iterable<GoalCheckIn>, today:
     status,
     start,
     end,
-    hint: hints[status],
+    hint: t.goals.hints[status],
   };
 }
 
 export function periodLabel(goal: Pick<Goal, "period" | "endsOn">): string {
-  if (goal.period === "week") return "this week";
-  if (goal.period === "month") return "this month";
+  if (goal.period === "week") return t.goals.thisWeek;
+  if (goal.period === "month") return t.goals.thisMonth;
   if (!goal.endsOn) return "";
   const d = new Date(`${goal.endsOn}T00:00:00Z`);
-  return `by ${d.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" })}`;
+  return t.goals.byDate(d.toLocaleDateString(LOCALE, { day: "numeric", month: "short", timeZone: "UTC" }));
 }
 
-/** "100 km by 20 Dec", "12 times this month". */
+/** "100 km d'ici le 20 déc.", "12 fois ce mois-ci". */
 export function goalTitle(goal: Goal): string {
-  const unit = goal.unit ?? (goal.target === 1 ? "time" : "times");
+  const unit = goal.unit ?? (goal.target === 1 ? t.goals.time : t.goals.times);
   return `${formatAmount(goal.target)} ${unit} ${periodLabel(goal)}`.trim();
 }

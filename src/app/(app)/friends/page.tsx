@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { ComingSoon } from "@/components/layout/ComingSoon";
+import { t } from "@/lib/i18n";
 
-export const metadata: Metadata = { title: "Your squad" };
+export const metadata: Metadata = { title: t.comingSoon.friends.title };
 
 export default function Page() {
-  return <ComingSoon title="Your squad" emoji="👯" blurb="Friends, cheers and nudges are coming in the next milestone." />;
+  return <ComingSoon title={t.comingSoon.friends.title} emoji="👯" blurb={t.comingSoon.friends.blurb} />;
 }

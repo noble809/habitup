@@ -4,8 +4,9 @@ import type { HabitDetail } from "@/lib/habit-detail";
 import { CalendarDay, CalendarLegendItem } from "@/components/ui/CalendarDay";
 import { Card } from "@/components/ui/Card";
 import { cn } from "@/components/ui/cn";
+import { t } from "@/lib/i18n";
 
-const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const c = t.calendar;
 
 function MonthLink({ href, label, children }: { href: string | null; label: string; children: string }) {
   const cls = "flex size-11 items-center justify-center rounded-pill text-h3";
@@ -27,17 +28,17 @@ export function ConsistencyCalendar({ habitId, calendar }: { habitId: string; ca
     <Card className="md:p-7 lg:self-start">
       <div className="mb-4 flex items-center justify-between gap-2">
         <h2 className="font-display text-h3 md:text-h2">
-          <span className="hidden md:inline">Consistency calendar</span>
+          <span className="hidden md:inline">{c.title}</span>
           <span className="md:hidden">{title.split(" ")[0]}</span>
         </h2>
         <div className="flex items-center">
-          <MonthLink href={href(calendar.prev)} label="Previous month">
+          <MonthLink href={href(calendar.prev)} label={c.prev}>
             ‹
           </MonthLink>
           <span className="hidden min-w-32 text-center text-body-m font-bold md:inline" aria-live="polite">
             {title}
           </span>
-          <MonthLink href={href(calendar.next)} label="Next month">
+          <MonthLink href={href(calendar.next)} label={c.next}>
             ›
           </MonthLink>
         </div>
@@ -47,10 +48,10 @@ export function ConsistencyCalendar({ habitId, calendar }: { habitId: string; ca
         <caption className="sr-only">{title}</caption>
         <thead>
           <tr>
-            {WEEKDAYS.map((d) => (
+            {t.dates.weekdaysShort.map((d, i) => (
               <th key={d} scope="col" className="text-caps uppercase text-ink-soft">
-                <abbr title={d} className="no-underline">
-                  <span className="md:hidden">{d[0]}</span>
+                <abbr title={t.dates.weekdaysLong[i]} className="no-underline">
+                  <span className="md:hidden">{t.dates.weekdayLetters[i]}</span>
                   <span className="hidden md:inline">{d}</span>
                 </abbr>
               </th>
@@ -71,10 +72,10 @@ export function ConsistencyCalendar({ habitId, calendar }: { habitId: string; ca
       </table>
 
       <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
-        <CalendarLegendItem state="done" label="Done" />
-        <CalendarLegendItem state="grace" label="Grace day" />
-        <CalendarLegendItem state="missed" label="Missed" />
-        <CalendarLegendItem state="today" label="Today" />
+        <CalendarLegendItem state="done" label={c.legend.done} />
+        <CalendarLegendItem state="grace" label={c.legend.grace} />
+        <CalendarLegendItem state="missed" label={c.legend.missed} />
+        <CalendarLegendItem state="today" label={c.legend.today} />
       </div>
     </Card>
   );

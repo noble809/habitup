@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, DM_Sans } from "next/font/google";
 import { MotionConfig } from "@/components/ui/MotionConfig";
+import { HTML_LANG, t } from "@/lib/i18n";
 import "@/styles/globals.css";
 
 const bricolage = Bricolage_Grotesque({
@@ -17,7 +18,7 @@ const dmSans = DM_Sans({
 
 export const metadata: Metadata = {
   title: { default: "HabitUp", template: "%s · HabitUp" },
-  description: "Small habits. Big glow-up. Check in daily, grow your streaks and hype up your friends.",
+  description: t.meta.description,
 };
 
 export const viewport: Viewport = {
@@ -26,7 +27,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children, modal }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${bricolage.variable} ${dmSans.variable} antialiased`}>
+    <html lang={HTML_LANG} className={`${bricolage.variable} ${dmSans.variable} antialiased`}>
       <body className="min-h-dvh bg-cream text-ink">
         <MotionConfig>
           {children}

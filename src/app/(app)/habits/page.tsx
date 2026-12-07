@@ -3,13 +3,14 @@ import Link from "next/link";
 import { getCurrentProfile } from "@/lib/auth";
 import { todayIn, type ISODate } from "@/lib/dates";
 import { frequencyLabel, goalLabel, tileColor, toStreakHabit, type HabitRowData } from "@/lib/habits";
+import { t } from "@/lib/i18n";
 import { computeStreaks } from "@/lib/streaks";
 import { createClient } from "@/lib/supabase/server";
 import { ButtonLink } from "@/components/ui/Button";
 import { StreakBadge } from "@/components/ui/StreakBadge";
 import { cn } from "@/components/ui/cn";
 
-export const metadata: Metadata = { title: "My habits" };
+export const metadata: Metadata = { title: t.habits.meta };
 
 function HabitCard({ habit, streak }: { habit: HabitRowData; streak: number }) {
   const goal = goalLabel(habit);
@@ -30,8 +31,8 @@ function HabitCard({ habit, streak }: { habit: HabitRowData; streak: number }) {
           <StreakBadge days={streak} />
           <span className="truncate text-label font-normal text-ink-soft">
             {frequencyLabel(habit)}
-            {goal && ` · Goal · ${goal}`}
-            {!habit.is_shared && " · 🔒 Private"}
+            {goal && t.habits.goal(goal)}
+            {!habit.is_shared && t.habits.privateSuffix}
           </span>
         </span>
       </span>
@@ -62,13 +63,13 @@ export default async function MyHabitsPage() {
     <>
       <header className="mb-6 flex items-end justify-between gap-4 md:mb-8">
         <div>
-          <h1 className="font-display text-h1 md:text-display-l">My habits</h1>
+          <h1 className="font-display text-h1 md:text-display-l">{t.habits.title}</h1>
           <p className="mt-1 text-body-m text-ink-soft">
-            {active.length} active {active.length === 1 ? "habit" : "habits"}. Tap one for stats and the full calendar.
+            {t.habits.activeCount(active.length)}
           </p>
         </div>
         <ButtonLink href="/habits/new" className="hidden md:inline-flex">
-          + New habit
+          {t.common.newHabit}
         </ButtonLink>
       </header>
 
@@ -77,10 +78,10 @@ export default async function MyHabitsPage() {
           <p className="text-h2" aria-hidden>
             🌱
           </p>
-          <p className="mt-2 font-display text-h3">No habits yet</p>
-          <p className="mt-1 text-body-m text-ink-soft">Start small. One tiny habit is all it takes.</p>
+          <p className="mt-2 font-display text-h3">{t.habits.emptyTitle}</p>
+          <p className="mt-1 text-body-m text-ink-soft">{t.common.startSmall}</p>
           <ButtonLink href="/habits/new" className="mt-5">
-            + New habit
+            {t.common.newHabit}
           </ButtonLink>
         </div>
       ) : (
@@ -96,7 +97,7 @@ export default async function MyHabitsPage() {
       {archived.length > 0 && (
         <section aria-labelledby="archived" className="mt-10">
           <h2 id="archived" className="mb-3 font-display text-h2">
-            Archived <span aria-hidden>📦</span>
+            {t.habits.archived} <span aria-hidden>📦</span>
           </h2>
           <ul className="grid gap-4 lg:grid-cols-2">
             {archived.map((h) => (

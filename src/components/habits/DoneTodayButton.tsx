@@ -5,6 +5,7 @@ import { setCheckIn } from "@/app/(app)/actions";
 import { burstFrom } from "@/lib/confetti";
 import { buttonClasses } from "@/components/ui/Button";
 import { cn } from "@/components/ui/cn";
+import { t } from "@/lib/i18n";
 
 /** Lime "✓ Done today" toggle with optimistic update + rollback. */
 export function DoneTodayButton({ habitId, done, className }: { habitId: string; done: boolean; className?: string }) {
@@ -29,7 +30,7 @@ export function DoneTodayButton({ habitId, done, className }: { habitId: string;
         }}
         className={buttonClasses(optimisticDone ? "secondary" : "lime", "md", "w-full md:w-auto")}
       >
-        {optimisticDone ? "✓ Done! Tap to undo" : "✓ Done today"}
+        {optimisticDone ? t.detail.doneUndo : t.detail.doneToday}
       </button>
       {error && (
         <p role="alert" className="text-label text-flame">

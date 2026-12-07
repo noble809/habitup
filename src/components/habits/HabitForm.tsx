@@ -11,19 +11,21 @@ import { ChipInput } from "@/components/ui/Chip";
 import { Input } from "@/components/ui/Input";
 import { Toggle } from "@/components/ui/Toggle";
 import { cn } from "@/components/ui/cn";
+import { t } from "@/lib/i18n";
 
+const f = t.form;
 const EMOJI = ["🏃", "📚", "💧", "🧘", "🇪🇸", "🌙", "💪", "🥗", "🎸", "✍️", "💻", "🛏️"];
-const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const DAYS = t.dates.weekdaysShort;
 const FREQUENCIES = [
-  { value: "daily", label: "Every day" },
-  { value: "weekdays", label: "Weekdays" },
-  { value: "x_per_week", label: "× a week" },
-  { value: "custom", label: "Custom" },
+  { value: "daily", label: t.frequency.daily },
+  { value: "weekdays", label: t.frequency.weekdays },
+  { value: "x_per_week", label: t.frequency.perWeekSuffix },
+  { value: "custom", label: t.frequency.custom },
 ] as const;
 const PERIODS = [
-  { value: "week", label: "This week" },
-  { value: "month", label: "This month" },
-  { value: "by_date", label: "By a date" },
+  { value: "week", label: f.periods.week },
+  { value: "month", label: f.periods.month },
+  { value: "by_date", label: f.periods.by_date },
 ] as const;
 
 type FormAction = (state: HabitFormState, formData: FormData) => Promise<HabitFormState>;
@@ -65,11 +67,11 @@ export function HabitForm({
 
   const cancel = inModal ? (
     <Button variant="ghost" onClick={() => router.back()}>
-      Cancel
+      {t.common.cancel}
     </Button>
   ) : (
     <Link href={habit ? `/habits/${habit.id}` : "/"} className={buttonClasses("ghost")}>
-      Cancel
+      {t.common.cancel}
     </Link>
   );
 
@@ -77,13 +79,13 @@ export function HabitForm({
     <form action={formAction} className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
         <h1 className="font-display text-h1">
-          {editing ? "Edit habit" : "New habit"} <span aria-hidden>{editing ? "✏️" : "✨"}</span>
+          {editing ? t.common.editHabitTitle : t.common.newHabitTitle} <span aria-hidden>{editing ? "✏️" : "✨"}</span>
         </h1>
         {inModal && (
           <button
             type="button"
             onClick={() => router.back()}
-            aria-label="Close"
+            aria-label={t.common.close}
             className="flex size-11 items-center justify-center rounded-pill border-2 border-ink bg-white text-h3"
           >
             ✕
@@ -92,7 +94,7 @@ export function HabitForm({
       </div>
 
       <fieldset>
-        <legend className="mb-2 text-label">Pick an icon</legend>
+        <legend className="mb-2 text-label">{f.pickIcon}</legend>
         <div className="flex flex-wrap gap-2.5">
           {emojiOptions.map((e) => (
             <label key={e} className="cursor-pointer">
@@ -114,9 +116,9 @@ export function HabitForm({
       </fieldset>
 
       <Input
-        label="Habit name"
+        label={f.name}
         name="name"
-        placeholder="e.g. Read 20 pages"
+        placeholder={f.namePlaceholder}
         maxLength={60}
         required
         autoComplete="off"
@@ -125,16 +127,16 @@ export function HabitForm({
       />
 
       <fieldset>
-        <legend className="mb-2 text-label">How often?</legend>
+        <legend className="mb-2 text-label">{f.howOften}</legend>
         <div className="flex flex-wrap gap-2">
-          {FREQUENCIES.map((f) => (
+          {FREQUENCIES.map((freq) => (
             <ChipInput
-              key={f.value}
+              key={freq.value}
               name="frequency"
-              value={f.value}
-              label={f.value === "x_per_week" ? `${timesPerWeek}${f.label}` : f.label}
-              checked={frequency === f.value}
-              onChange={() => setFrequency(f.value)}
+              value={freq.value}
+              label={freq.value === "x_per_week" ? `${timesPerWeek}${freq.label}` : freq.label}
+              checked={frequency === freq.value}
+              onChange={() => setFrequency(freq.value)}
             />
           ))}
         </div>
@@ -142,7 +144,7 @@ export function HabitForm({
         {frequency === "x_per_week" && (
           <div className="mt-3 flex items-center gap-3">
             <label htmlFor="timesPerWeek" className="text-label">
-              Times per week
+              {f.timesPerWeek}
             </label>
             <select
               id="timesPerWeek"
@@ -172,9 +174,9 @@ export function HabitForm({
 
       <div className="flex flex-col gap-3">
         <Input
-          label="Goal (optional)"
+          label={f.goal}
           name="goalText"
-          placeholder="e.g. Run 100 km this term"
+          placeholder={f.goalPlaceholder}
           maxLength={80}
           autoComplete="off"
           defaultValue={habit?.goal_text ?? undefined}
@@ -184,7 +186,7 @@ export function HabitForm({
         <details open={Boolean(habit?.goal_target) || goalErrors} className="group rounded-lg border-2 border-ink bg-white">
           <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between px-4 text-body-m font-bold">
             <span>
-              <span aria-hidden>🎯</span> Track a target
+              <span aria-hidden>🎯</span> {f.trackTarget}
             </span>
             <span aria-hidden className="transition-transform group-open:rotate-180">
               ▾
@@ -193,7 +195,7 @@ export function HabitForm({
           <div className="grid gap-4 border-t-2 border-line-soft p-4 sm:grid-cols-2">
             <div>
               <label htmlFor="goalTarget" className="text-label">
-                Target
+                {f.target}
               </label>
               <input
                 id="goalTarget"
@@ -202,7 +204,7 @@ export function HabitForm({
                 inputMode="decimal"
                 min="0"
                 step="any"
-                placeholder="e.g. 100"
+                placeholder={f.targetPlaceholder}
                 defaultValue={habit?.goal_target ?? undefined}
                 className={cn(smallInput, "mt-1.5")}
               />
@@ -210,13 +212,13 @@ export function HabitForm({
             </div>
             <div>
               <label htmlFor="goalUnit" className="text-label">
-                Unit <span className="font-normal text-ink-soft">(blank = count check-ins)</span>
+                {f.unit} <span className="font-normal text-ink-soft">{f.unitHint}</span>
               </label>
               <input
                 id="goalUnit"
                 name="goalUnit"
                 maxLength={20}
-                placeholder="e.g. km, pages"
+                placeholder={f.unitPlaceholder}
                 value={goalUnit}
                 onChange={(e) => setGoalUnit(e.target.value)}
                 className={cn(smallInput, "mt-1.5")}
@@ -226,7 +228,7 @@ export function HabitForm({
             {goalUnit.trim() && (
               <div className="sm:col-span-2">
                 <label htmlFor="amountPerCheckIn" className="text-label">
-                  Each check-in counts as
+                  {f.perCheckIn}
                 </label>
                 <div className="mt-1.5 flex items-center gap-2">
                   <input
@@ -236,7 +238,7 @@ export function HabitForm({
                     inputMode="decimal"
                     min="0"
                     step="any"
-                    placeholder="e.g. 5"
+                    placeholder={f.perCheckInPlaceholder}
                     defaultValue={habit?.amount_per_check_in ?? undefined}
                     className={cn(smallInput, "max-w-32")}
                   />
@@ -246,7 +248,7 @@ export function HabitForm({
               </div>
             )}
             <fieldset className="sm:col-span-2">
-              <legend className="mb-1.5 text-label">When?</legend>
+              <legend className="mb-1.5 text-label">{f.when}</legend>
               <div className="flex flex-wrap gap-2">
                 {PERIODS.map((p) => (
                   <ChipInput
@@ -263,7 +265,7 @@ export function HabitForm({
                 <input
                   type="date"
                   name="goalEndsOn"
-                  aria-label="Goal end date"
+                  aria-label={f.goalEndDate}
                   defaultValue={habit?.goal_ends_on ?? undefined}
                   className={cn(smallInput, "mt-3 max-w-48")}
                 />
@@ -278,39 +280,39 @@ export function HabitForm({
         <div className="flex items-center justify-between gap-3">
           <div>
             <p className="text-body-m font-bold">
-              <span aria-hidden>⏰</span> Remind me
+              <span aria-hidden>⏰</span> {f.remindMe}
             </p>
             {remind && (
               <input
                 type="time"
                 name="reminderTime"
                 defaultValue={habit?.reminder_time?.slice(0, 5) ?? "18:30"}
-                aria-label="Reminder time"
+                aria-label={f.reminderTime}
                 className="mt-2 min-h-11 rounded-pill border-2 border-ink bg-sun px-4 text-label"
               />
             )}
           </div>
-          <Toggle label="Remind me" name="reminderOn" checked={remind} onChange={(e) => setRemind(e.target.checked)} />
+          <Toggle label={f.remindMe} name="reminderOn" checked={remind} onChange={(e) => setRemind(e.target.checked)} />
         </div>
         <FieldError message={errors.reminderTime} />
         <div className="h-0.5 bg-line-soft" />
         <div className="flex items-center justify-between gap-3">
           <div>
             <p className="text-body-m font-bold">
-              <span aria-hidden>👯</span> Share with friends
+              <span aria-hidden>👯</span> {f.share}
             </p>
-            <p className="text-label font-normal text-ink-soft">Friends see your progress on this habit</p>
+            <p className="text-label font-normal text-ink-soft">{f.shareHint}</p>
           </div>
-          <Toggle label="Share with friends" name="isShared" defaultChecked={habit?.is_shared ?? true} />
+          <Toggle label={f.share} name="isShared" defaultChecked={habit?.is_shared ?? true} />
         </div>
       </div>
 
       {!editing && (
         <p className="rounded-lg border-2 border-dashed border-sky bg-sky-soft p-4 text-body-m">
           <strong>
-            <span aria-hidden>🛟</span> {DEFAULT_GRACE_DAYS}-day grace period.
+            <span aria-hidden>🛟</span> {f.graceTitle(DEFAULT_GRACE_DAYS)}
           </strong>{" "}
-          New habits get {DEFAULT_GRACE_DAYS} days to settle in. Missing a day during that time won&apos;t reset your streak.
+          {f.graceBody(DEFAULT_GRACE_DAYS)}
         </p>
       )}
 
@@ -323,7 +325,7 @@ export function HabitForm({
       <div className="flex flex-col-reverse gap-3 md:flex-row md:justify-end">
         {cancel}
         <Button type="submit" disabled={pending} className="w-full md:w-auto">
-          {pending ? "Saving…" : editing ? "Save changes" : "Create habit 🚀"}
+          {pending ? t.common.saving : editing ? f.saveChanges : f.create}
         </Button>
       </div>
     </form>

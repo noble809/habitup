@@ -1,4 +1,5 @@
 import { ButtonLink } from "@/components/ui/Button";
+import { t } from "@/lib/i18n";
 
 /** Placeholder for screens planned in later milestones (docs/project.md §9). */
 export function ComingSoon({ title, emoji, blurb }: { title: string; emoji: string; blurb: string }) {
@@ -10,7 +11,7 @@ export function ComingSoon({ title, emoji, blurb }: { title: string; emoji: stri
       <h1 className="mt-3 font-display text-h1">{title}</h1>
       <p className="mt-2 text-body-m text-ink-soft">{blurb}</p>
       <ButtonLink href="/" variant="secondary" className="mt-6">
-        ← Back to Today
+        {t.common.backToToday}
       </ButtonLink>
     </div>
   );

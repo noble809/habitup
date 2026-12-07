@@ -127,24 +127,24 @@ describe("date arithmetic", () => {
 
 describe("formatting", () => {
   it("formats the header date", () => {
-    expect(formatLongDate("2026-12-10")).toBe("Thursday · 10 December");
+    expect(formatLongDate("2026-12-10")).toBe("Jeudi · 10 décembre");
   });
 
   it("formats reminder times", () => {
-    expect(formatTime("18:30:00")).toBe("6:30 pm");
-    expect(formatTime("00:05")).toBe("12:05 am");
-    expect(formatTime("12:00")).toBe("12:00 pm");
+    expect(formatTime("18:30:00")).toBe("18h30");
+    expect(formatTime("00:05")).toBe("0h05");
+    expect(formatTime("07:00")).toBe("7h00");
   });
 });
 
 describe("timeAgo", () => {
   const now = new Date("2026-12-10T12:00:00Z");
   it("formats relative times", () => {
-    expect(timeAgo("2026-12-10T11:59:30Z", now)).toBe("just now");
-    expect(timeAgo("2026-12-10T11:55:00Z", now)).toBe("5m ago");
-    expect(timeAgo("2026-12-10T10:00:00Z", now)).toBe("2h ago");
-    expect(timeAgo("2026-12-07T12:00:00Z", now)).toBe("3d ago");
-    expect(timeAgo("2026-11-01T12:00:00Z", now)).toBe("1 Nov");
+    expect(timeAgo("2026-12-10T11:59:30Z", now)).toBe("à l'instant");
+    expect(timeAgo("2026-12-10T11:55:00Z", now)).toBe("il y a 5 min");
+    expect(timeAgo("2026-12-10T10:00:00Z", now)).toBe("il y a 2 h");
+    expect(timeAgo("2026-12-07T12:00:00Z", now)).toBe("il y a 3 j");
+    expect(timeAgo("2026-11-01T12:00:00Z", now)).toBe("le 1 nov.");
   });
 });
 
@@ -156,6 +156,6 @@ describe("months", () => {
     expect(shiftMonth({ year: 2026, month: 12 }, 1)).toEqual({ year: 2027, month: 1 });
     expect(shiftMonth({ year: 2026, month: 1 }, -1)).toEqual({ year: 2025, month: 12 });
     expect(monthKey({ year: 2026, month: 3 })).toBe("2026-03");
-    expect(formatMonth(2026, 12)).toBe("December 2026");
+    expect(formatMonth(2026, 12)).toBe("Décembre 2026");
   });
 });

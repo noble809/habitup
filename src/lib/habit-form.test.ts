@@ -40,7 +40,7 @@ describe("parseHabitForm", () => {
 
   it("custom habits need days, which get de-duplicated and sorted", () => {
     const bad = parseHabitForm(form({ ...base, frequency: "custom" }), TODAY);
-    expect(!bad.ok && bad.fieldErrors.daysOfWeek).toBe("Pick at least one day");
+    expect(!bad.ok && bad.fieldErrors.daysOfWeek).toBe("Choisis au moins un jour");
     const ok = parseHabitForm(form({ ...base, frequency: "custom", daysOfWeek: ["4", "0", "4", "2"] }), TODAY);
     expect(ok.ok && ok.fields.days_of_week).toEqual([0, 2, 4]);
   });
@@ -78,7 +78,7 @@ describe("parseHabitForm", () => {
 
     it("an amount goal needs the amount per check-in", () => {
       const bad = parseHabitForm(form({ ...base, goalTarget: "100", goalUnit: "km", goalPeriod: "month" }), TODAY);
-      expect(!bad.ok && bad.fieldErrors.amountPerCheckIn).toBe("How many km does one check-in count for?");
+      expect(!bad.ok && bad.fieldErrors.amountPerCheckIn).toBe("Combien de km compte une validation ?");
       const ok = parseHabitForm(
         form({ ...base, goalTarget: "100", goalUnit: "km", goalPeriod: "month", amountPerCheckIn: "5" }),
         TODAY,
@@ -88,7 +88,7 @@ describe("parseHabitForm", () => {
 
     it("a by-date goal starts today and needs a future end date", () => {
       const noEnd = parseHabitForm(form({ ...base, goalTarget: "10", goalPeriod: "by_date" }), TODAY);
-      expect(!noEnd.ok && noEnd.fieldErrors.goalEndsOn).toBe("Pick an end date");
+      expect(!noEnd.ok && noEnd.fieldErrors.goalEndsOn).toBe("Choisis une date de fin");
       const past = parseHabitForm(form({ ...base, goalTarget: "10", goalPeriod: "by_date", goalEndsOn: "2026-12-01" }), TODAY);
       expect(!past.ok && past.fieldErrors.goalEndsOn).toBeDefined();
       const ok = parseHabitForm(form({ ...base, goalTarget: "10", goalPeriod: "by_date", goalEndsOn: "2027-03-20" }), TODAY);

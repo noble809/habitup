@@ -3,6 +3,7 @@ import { signOut } from "@/app/(auth)/actions";
 import type { CurrentProfile } from "@/lib/auth";
 import { Avatar } from "@/components/ui/Avatar";
 import { Logo } from "@/components/ui/Logo";
+import { t } from "@/lib/i18n";
 import { NAV } from "./nav";
 import { NavItem } from "./NavItem";
 
@@ -10,11 +11,11 @@ export function Sidebar({ profile, topStreak }: { profile: CurrentProfile; topSt
   const name = profile.display_name ?? profile.username;
   return (
     <aside className="sticky top-0 hidden h-dvh w-[264px] shrink-0 flex-col border-r-2 border-ink bg-white px-6 pt-8 pb-6 md:flex">
-      <Link href="/" aria-label="HabitUp home" className="w-fit">
+      <Link href="/" aria-label={t.nav.home} className="w-fit">
         <Logo />
       </Link>
 
-      <nav aria-label="Main" className="mt-8">
+      <nav aria-label={t.nav.main} className="mt-8">
         <ul className="flex flex-col gap-1.5">
           {NAV.map((item) => (
             <li key={item.href}>
@@ -30,10 +31,10 @@ export function Sidebar({ profile, topStreak }: { profile: CurrentProfile; topSt
             <span aria-hidden className={topStreak > 0 ? "inline-block motion-safe:animate-flicker" : "inline-block"}>
               🔥
             </span>{" "}
-            {topStreak} {topStreak === 1 ? "day" : "days"}
+            {t.common.days(topStreak)}
           </p>
           <p className="mt-1 text-label">
-            {topStreak > 0 ? "Your longest streak right now. Keep the chain going!" : "Check in today to light your first flame."}
+            {topStreak > 0 ? t.nav.streakAlive : t.nav.streakNone}
           </p>
         </div>
 
@@ -48,7 +49,7 @@ export function Sidebar({ profile, topStreak }: { profile: CurrentProfile; topSt
               type="submit"
               className="min-h-11 rounded-pill px-3 text-label text-ink-soft hover:bg-cream hover:text-ink"
             >
-              Sign out
+              {t.nav.signOut}
             </button>
           </form>
         </div>

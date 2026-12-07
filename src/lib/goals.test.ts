@@ -63,7 +63,7 @@ describe("goalProgress: count goals", () => {
     );
     expect(p.status).toBe("done");
     expect(p.ratio).toBe(1);
-    expect(p.hint).toBe("goal smashed 🎉");
+    expect(p.hint).toBe("objectif explosé 🎉");
   });
 
   it("ignores check-ins after today", () => {
@@ -108,10 +108,10 @@ describe("labels", () => {
   });
 
   it("builds a default title", () => {
-    expect(goalTitle(goal({ target: 12 }))).toBe("12 times this month");
-    expect(goalTitle(goal({ target: 1, period: "week" }))).toBe("1 time this week");
+    expect(goalTitle(goal({ target: 12 }))).toBe("12 fois ce mois-ci");
+    expect(goalTitle(goal({ target: 1, period: "week" }))).toBe("1 fois cette semaine");
     expect(goalTitle(goal({ target: 100, unit: "km", period: "by_date", startsOn: "2026-12-01", endsOn: "2026-12-20" }))).toBe(
-      "100 km by 20 Dec",
+      "100 km d'ici le 20 déc.",
     );
   });
 });

@@ -7,6 +7,9 @@ import type { SquadMember } from "@/lib/today";
 import { Avatar } from "@/components/ui/Avatar";
 import { Card } from "@/components/ui/Card";
 import { cn } from "@/components/ui/cn";
+import { t } from "@/lib/i18n";
+
+const q = t.squad;
 
 function ReactButton({ member }: { member: SquadMember }) {
   const finished = member.total > 0 && member.done >= member.total;
@@ -25,14 +28,14 @@ function ReactButton({ member }: { member: SquadMember }) {
           if (!res.ok) setSent(false);
         })
       }
-      aria-label={`${finished ? "Send a cheer to" : "Give a nudge to"} ${member.name}`}
+      aria-label={finished ? q.cheerAria(member.name) : q.nudgeAria(member.name)}
       className={cn(
         "pop-press inline-flex min-h-11 shrink-0 items-center gap-1 rounded-pill border-[1.5px] border-ink px-3 text-label shadow-pop-sm",
         finished ? "bg-pink-soft" : "bg-white",
         "disabled:shadow-none",
       )}
     >
-      {sent ? "Sent! ✨" : finished ? "🎉 Cheer" : "👋 Nudge"}
+      {sent ? q.sent : finished ? q.cheer : q.nudge}
     </button>
   );
 }
@@ -41,16 +44,16 @@ export function SquadToday({ squad }: { squad: SquadMember[] }) {
   return (
     <Card>
       <div className="mb-4 flex items-baseline justify-between">
-        <h2 className="font-display text-h3">Squad today</h2>
+        <h2 className="font-display text-h3">{q.title}</h2>
         <Link href="/friends" className="text-label text-violet hover:underline">
-          See all
+          {q.seeAll}
         </Link>
       </div>
       {squad.length === 0 ? (
         <p className="text-body-m text-ink-soft">
-          Habits stick better with friends.{" "}
+          {q.empty}{" "}
           <Link href="/friends" className="font-bold text-violet hover:underline">
-            Add your squad
+            {q.addSquad}
           </Link>
         </p>
       ) : (
@@ -62,7 +65,7 @@ export function SquadToday({ squad }: { squad: SquadMember[] }) {
                 <p className="truncate text-body-m font-bold">{m.name}</p>
                 <p className="text-label font-normal text-ink-soft">
                   {m.done}/{m.total} · <span aria-hidden>🔥</span>
-                  <span className="sr-only">streak</span> {m.streak}
+                  <span className="sr-only">{q.streak}</span> {m.streak}
                 </p>
               </div>
               <ReactButton member={m} />

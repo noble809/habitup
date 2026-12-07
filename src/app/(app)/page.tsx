@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getCurrentProfile } from "@/lib/auth";
 import { formatLongDate, formatTime, greetingFor } from "@/lib/dates";
+import { t } from "@/lib/i18n";
 import { getTodayData } from "@/lib/today";
 import { ButtonLink } from "@/components/ui/Button";
 import { Avatar } from "@/components/ui/Avatar";
@@ -9,7 +10,7 @@ import { TodayBoard } from "@/components/habits/TodayBoard";
 import { WeekStrip } from "@/components/habits/WeekStrip";
 import { SquadToday } from "@/components/friends/SquadToday";
 
-export const metadata: Metadata = { title: "Today" };
+export const metadata: Metadata = { title: t.today.meta };
 
 export default async function TodayPage() {
   const profile = await getCurrentProfile();
@@ -28,7 +29,7 @@ export default async function TodayPage() {
           </h1>
         </div>
         <ButtonLink href="/habits/new" className="hidden md:inline-flex">
-          + New habit
+          {t.common.newHabit}
         </ButtonLink>
         <Avatar name={name} color={profile.avatar_color} className="md:hidden" />
       </header>
@@ -43,10 +44,10 @@ export default async function TodayPage() {
             {data.nextReminder && (
               <Card tone="sun" className="py-4">
                 <p className="text-caps uppercase">
-                  <span aria-hidden>⏰</span> Next reminder
+                  <span aria-hidden>⏰</span> {t.today.nextReminder}
                 </p>
                 <p className="mt-1 font-display text-h3">
-                  {data.nextReminder.habitName} at {formatTime(data.nextReminder.time)}
+                  {t.today.reminderAt(data.nextReminder.habitName, formatTime(data.nextReminder.time))}
                 </p>
               </Card>
             )}

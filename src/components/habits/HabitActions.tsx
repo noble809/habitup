@@ -3,6 +3,9 @@
 import { useState, useTransition } from "react";
 import { deleteHabit, setArchived } from "@/app/(app)/actions";
 import { Button } from "@/components/ui/Button";
+import { t } from "@/lib/i18n";
+
+const m = t.manage;
 
 export function ArchiveToggle({ habitId, archived }: { habitId: string; archived: boolean }) {
   const [pending, startTransition] = useTransition();
@@ -21,7 +24,7 @@ export function ArchiveToggle({ habitId, archived }: { habitId: string; archived
           })
         }
       >
-        {archived ? "↩︎ Unarchive" : "📦 Archive"}
+        {archived ? m.unarchive : m.archive}
       </Button>
       {error && (
         <p role="alert" className="mt-1 text-label text-flame">
@@ -41,19 +44,21 @@ export function DeleteHabitButton({ habitId, name }: { habitId: string; name: st
   if (!confirming) {
     return (
       <Button variant="ghost" size="sm" className="text-flame" onClick={() => setConfirming(true)}>
-        Delete habit
+        {m.delete}
       </Button>
     );
   }
 
   return (
-    <div role="alertdialog" aria-label={`Delete ${name}?`} className="flex flex-col gap-3 rounded-lg border-2 border-ink bg-pink-soft p-4">
+    <div role="alertdialog" aria-label={m.deleteAria(name)} className="flex flex-col gap-3 rounded-lg border-2 border-ink bg-pink-soft p-4">
       <p className="text-body-m">
-        Delete <strong>{name}</strong> and all its check-ins? This can&apos;t be undone. Archiving keeps the history instead.
+        {m.deleteConfirmBefore}
+        <strong>{name}</strong>
+        {m.deleteConfirmAfter}
       </p>
       <div className="flex flex-wrap gap-2">
         <Button variant="secondary" size="sm" onClick={() => setConfirming(false)} disabled={pending} autoFocus>
-          Keep it
+          {m.keep}
         </Button>
         <button
           type="button"
@@ -67,7 +72,7 @@ export function DeleteHabitButton({ habitId, name }: { habitId: string; name: st
           }
           className="pop-press inline-flex min-h-11 items-center rounded-pill border-2 border-ink bg-flame px-4 text-label text-white shadow-pop-md disabled:opacity-50"
         >
-          {pending ? "Deleting…" : "Yes, delete forever"}
+          {pending ? m.deleting : m.deleteForever}
         </button>
       </div>
       {error && (

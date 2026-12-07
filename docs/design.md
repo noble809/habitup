@@ -240,6 +240,8 @@ The sidebar is replaced by the **Tab bar**. Page titles use H1, and content padd
 
 ## 7. Copy and tone
 
+The app is in French: use "tu", keep wording gender-neutral, and put every string in `src/lib/i18n/fr.ts`. The English examples below show the tone.
+
 - Friendly, short and hype-y, with an emoji at most once per line: "Your streaks missed you.", "Two more to go and your 21 day streak lives on. You've got this! 💪"
 - Never shame missed days. Say "Needs some love" and suggest a fix.
 - Numbers come first: "3 of 5 done today", "🔥 21".

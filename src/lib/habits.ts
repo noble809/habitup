@@ -3,6 +3,7 @@ import { localDate, type ISODate } from "./dates";
 import type { Frequency, StreakHabit } from "./streaks";
 import { GOAL_PERIODS, goalTitle, type Goal, type GoalPeriod } from "./goals";
 import type { Tables } from "./supabase/types";
+import { t } from "./i18n";
 
 export type HabitRowData = Tables<"habits">;
 
@@ -32,28 +33,26 @@ export function toGoal(habit: HabitRowData): Goal | null {
   };
 }
 
-/** What to show after "Goal ·" on a habit row. */
+/** What to show after "Objectif ·" on a habit row. */
 export function goalLabel(habit: HabitRowData): string | null {
   if (habit.goal_text) return habit.goal_text;
   const goal = toGoal(habit);
   return goal ? goalTitle(goal) : null;
 }
 
-const WEEKDAY_SHORT = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-
 export function frequencyLabel(habit: Pick<HabitRowData, "frequency" | "days_of_week" | "times_per_week">): string {
   switch (habit.frequency) {
     case "daily":
-      return "Every day";
+      return t.frequency.daily;
     case "weekdays":
-      return "Weekdays";
+      return t.frequency.weekdays;
     case "x_per_week":
-      return `${habit.times_per_week ?? 1}× a week`;
+      return t.frequency.perWeek(habit.times_per_week ?? 1);
     default:
       return (habit.days_of_week ?? [])
         .slice()
         .sort()
-        .map((d) => WEEKDAY_SHORT[d])
+        .map((d) => t.dates.weekdaysShort[d])
         .join(" · ");
   }
 }

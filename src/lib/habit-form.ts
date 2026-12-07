@@ -6,15 +6,18 @@ import { z } from "zod";
 import { isISODate, type ISODate } from "./dates";
 import { GOAL_PERIODS } from "./goals";
 import type { TablesUpdate } from "./supabase/types";
+import { t } from "./i18n";
+
+const e = t.form.errors;
 
 const optionalText = (max: number) => z.string().trim().max(max).optional();
-const optionalNumber = z.coerce.number().positive("Use a number above 0").max(100_000).optional();
+const optionalNumber = z.coerce.number().positive(e.number).max(100_000).optional();
 
 export const habitFormSchema = z
   .object({
-    emoji: z.string().trim().min(1, "Pick an icon").max(16),
-    name: z.string().trim().min(1, "Give your habit a name").max(60, "Keep it under 60 characters"),
-    frequency: z.enum(["daily", "weekdays", "x_per_week", "custom"], { message: "Pick how often" }),
+    emoji: z.string().trim().min(1, e.icon).max(16),
+    name: z.string().trim().min(1, e.name).max(60, e.nameLength),
+    frequency: z.enum(["daily", "weekdays", "x_per_week", "custom"], { message: e.frequency }),
     timesPerWeek: z.coerce.number().int().min(1).max(7).optional(),
     daysOfWeek: z.array(z.coerce.number().int().min(0).max(6)).optional(),
     goalText: optionalText(80),
@@ -22,32 +25,32 @@ export const habitFormSchema = z
     goalUnit: optionalText(20),
     amountPerCheckIn: optionalNumber,
     goalPeriod: z.enum(GOAL_PERIODS).optional(),
-    goalEndsOn: z.string().refine(isISODate, "Pick a date").optional(),
+    goalEndsOn: z.string().refine(isISODate, e.date).optional(),
     reminderOn: z.boolean(),
     reminderTime: z
       .string()
-      .regex(/^\d{2}:\d{2}$/, "Pick a reminder time")
+      .regex(/^\d{2}:\d{2}$/, e.reminderTime)
       .optional(),
     isShared: z.boolean(),
   })
   .superRefine((v, ctx) => {
     if (v.frequency === "custom" && !(v.daysOfWeek?.length ?? 0)) {
-      ctx.addIssue({ code: "custom", path: ["daysOfWeek"], message: "Pick at least one day" });
+      ctx.addIssue({ code: "custom", path: ["daysOfWeek"], message: e.days });
     }
     if (v.reminderOn && !v.reminderTime) {
-      ctx.addIssue({ code: "custom", path: ["reminderTime"], message: "Pick a reminder time" });
+      ctx.addIssue({ code: "custom", path: ["reminderTime"], message: e.reminderTime });
     }
     if (v.goalTarget !== undefined) {
-      if (!v.goalPeriod) ctx.addIssue({ code: "custom", path: ["goalPeriod"], message: "Pick when this goal runs" });
+      if (!v.goalPeriod) ctx.addIssue({ code: "custom", path: ["goalPeriod"], message: e.goalPeriod });
       if (v.goalUnit && v.amountPerCheckIn === undefined) {
         ctx.addIssue({
           code: "custom",
           path: ["amountPerCheckIn"],
-          message: `How many ${v.goalUnit} does one check-in count for?`,
+          message: e.perCheckIn(v.goalUnit),
         });
       }
       if (v.goalPeriod === "by_date" && !v.goalEndsOn) {
-        ctx.addIssue({ code: "custom", path: ["goalEndsOn"], message: "Pick an end date" });
+        ctx.addIssue({ code: "custom", path: ["goalEndsOn"], message: e.endDate });
       }
     }
   });
@@ -121,7 +124,7 @@ export function parseHabitForm(formData: FormData, today: ISODate, existingStart
   const startsOn = byDate ? (existingStartsOn && existingStartsOn <= today ? existingStartsOn : today) : null;
 
   if (byDate && v.goalEndsOn && v.goalEndsOn < today && !existingStartsOn) {
-    return { ok: false, fieldErrors: { goalEndsOn: "Pick a date that hasn't passed yet" } };
+    return { ok: false, fieldErrors: { goalEndsOn: e.pastDate } };
   }
 
   return {

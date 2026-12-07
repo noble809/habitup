@@ -102,6 +102,7 @@ Component names should match the Figma components (Button, Habit row → `HabitR
 - Never ship the Supabase **service role key** to the browser. Only `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` are public.
 - Friends can only read habits where `is_shared = true` and the friendship is `accepted`. Write a test or SQL check for this policy.
 - Change the schema only through migration files in `supabase/migrations/`. Regenerate `types.ts` after each one.
+- The hosted project does **not** auto-grant new tables. Every new table's migration must `grant` the operations its RLS policies allow to `authenticated` (and `service_role` if a job needs it), never to `anon`. Without a grant, queries fail with "permission denied" even when a policy matches.
 
 ### Business logic
 - **Streaks** are calculated from `check_ins` in `src/lib/streaks.ts`. The rules are in project.md §5.4:

@@ -33,12 +33,13 @@ npm run lint         # ESLint
 npm run typecheck    # next typegen && tsc --noEmit
 npm test             # unit tests (Vitest)
 
-# Supabase (CLI)
-npx supabase start                       # local Supabase (Docker)
+# Supabase (CLI) — hosted project "habitup", linked via `npx supabase link`
 npx supabase migration new <name>        # new SQL migration
-npx supabase db reset                    # re-apply migrations + seed locally
-npm run db:types                         # regenerate src/lib/supabase/types.ts
-npx supabase test db                     # pgTAP RLS tests in supabase/tests/
+npx supabase db push --remote --dry-run  # preview pending migrations on hosted
+npx supabase db push --remote            # apply them (Billy runs this; it asks to confirm)
+npm run db:types                         # regenerate src/lib/supabase/types.ts from hosted
+npx supabase test db --remote            # pgTAP RLS tests in supabase/tests/ against hosted
+# Optional local stack (needs Docker): npx supabase start / db reset / npm run db:types:local
 ```
 
 If a script above doesn't exist yet, add it to `package.json` instead of skipping the check.

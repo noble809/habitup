@@ -33,12 +33,13 @@ npm run lint         # ESLint
 npm run typecheck    # next typegen && tsc --noEmit
 npm test             # unit tests (Vitest)
 
-# Supabase (CLI)
-npx supabase start                       # local Supabase (Docker)
+# Supabase (CLI) — hosted project "habitup", linked via `npx supabase link`
 npx supabase migration new <name>        # new SQL migration
-npx supabase db reset                    # re-apply migrations + seed locally
-npm run db:types                         # regenerate src/lib/supabase/types.ts
-npx supabase test db                     # pgTAP RLS tests in supabase/tests/
+npx supabase db push --remote --dry-run  # preview pending migrations on hosted
+npx supabase db push --remote            # apply them (Billy runs this; it asks to confirm)
+npm run db:types                         # regenerate src/lib/supabase/types.ts from hosted
+npx supabase test db --remote            # pgTAP RLS tests in supabase/tests/ against hosted
+# Optional local stack (needs Docker): npx supabase start / db reset / npm run db:types:local
 ```
 
 If a script above doesn't exist yet, add it to `package.json` instead of skipping the check.
@@ -51,7 +52,9 @@ src/
     (auth)/login/  (auth)/signup/      # sign-in screens
     (app)/layout.tsx                   # sidebar (desktop) + tab bar (mobile)
     (app)/page.tsx                     # Today
-    (app)/habits/[id]/page.tsx         # Habit detail
+    (app)/habits/page.tsx              # My habits list
+    (app)/habits/[id]/page.tsx         # Habit detail (view: components/habits/HabitDetailView)
+    (app)/habits/[id]/edit/page.tsx    # Edit, archive, delete
     (app)/habits/new/                  # New habit full page (hard navigation)
     @modal/(.)habits/new/              # New habit as modal (desktop) / sheet (mobile) — slot lives at the root layout
     (app)/friends/page.tsx
@@ -68,6 +71,10 @@ src/
     supabase/    # server.ts, client.ts, middleware.ts (used by src/proxy.ts), types.ts (generated)
     auth.ts      # getCurrentProfile() — the data access layer for the signed-in user
     today.ts     # server-only queries for the Today screen
+    habit-detail.ts  # server-only loader for Habit detail
+    friends.ts   # getFriendIds() (accepted friends)
+    goals.ts     # goal progress + "on track" (pure, unit tested)
+    habit-form.ts    # zod validation for New/Edit habit (pure, unit tested)
     streaks.ts   # streak + grace-period logic (pure functions, unit tested)
     dates.ts     # timezone-aware "today", week ranges
   styles/globals.css
@@ -95,6 +102,7 @@ Component names should match the Figma components (Button, Habit row → `HabitR
 - Never ship the Supabase **service role key** to the browser. Only `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` are public.
 - Friends can only read habits where `is_shared = true` and the friendship is `accepted`. Write a test or SQL check for this policy.
 - Change the schema only through migration files in `supabase/migrations/`. Regenerate `types.ts` after each one.
+- The hosted project does **not** auto-grant new tables. Every new table's migration must `grant` the operations its RLS policies allow to `authenticated` (and `service_role` if a job needs it), never to `anon`. Without a grant, queries fail with "permission denied" even when a policy matches.
 
 ### Business logic
 - **Streaks** are calculated from `check_ins` in `src/lib/streaks.ts`. The rules are in project.md §5.4:

@@ -146,3 +146,45 @@ export function formatTime(time: string): string {
   const hour12 = h % 12 === 0 ? 12 : h % 12;
   return `${hour12}:${String(m).padStart(2, "0")} ${suffix}`;
 }
+
+/** "just now", "5m ago", "2h ago", "3d ago", then a short date. */
+export function timeAgo(instant: string | Date, now: Date = new Date()): string {
+  const then = typeof instant === "string" ? new Date(instant) : instant;
+  const secs = Math.max(0, Math.round((now.getTime() - then.getTime()) / 1000));
+  if (secs < 60) return "just now";
+  const mins = Math.floor(secs / 60);
+  if (mins < 60) return `${mins}m ago`;
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return `${hours}h ago`;
+  const days = Math.floor(hours / 24);
+  if (days < 7) return `${days}d ago`;
+  return then.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+}
+
+/** "December 2026" */
+export function formatMonth(year: number, month: number): string {
+  return new Date(Date.UTC(year, month - 1, 1)).toLocaleDateString("en-GB", {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}
+
+/** Parses "YYYY-MM" into { year, month }, or null. */
+export function parseMonth(value: string | undefined | null): { year: number; month: number } | null {
+  const m = /^(\d{4})-(\d{2})$/.exec(value ?? "");
+  if (!m) return null;
+  const year = Number(m[1]);
+  const month = Number(m[2]);
+  return month >= 1 && month <= 12 ? { year, month } : null;
+}
+
+/** Adds `delta` months to a { year, month } pair. */
+export function shiftMonth(ym: { year: number; month: number }, delta: number): { year: number; month: number } {
+  const index = ym.year * 12 + (ym.month - 1) + delta;
+  return { year: Math.floor(index / 12), month: (index % 12) + 1 };
+}
+
+export function monthKey(ym: { year: number; month: number }): string {
+  return `${ym.year}-${String(ym.month).padStart(2, "0")}`;
+}

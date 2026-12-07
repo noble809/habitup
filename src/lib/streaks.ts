@@ -44,6 +44,8 @@ export type DayState = "done" | "missed" | "grace" | "today" | "future" | "off";
 export interface StreakResult {
   current: number;
   best: number;
+  /** Last day of the best run (most recent if tied), or null if there's none. */
+  bestEndedOn: ISODate | null;
 }
 
 /** Is `date` a day this habit is supposed to be done on? */
@@ -100,18 +102,22 @@ function earliest(habit: StreakHabit, done: Set<ISODate>): ISODate {
 function dailyStreaks(habit: StreakHabit, done: Set<ISODate>, today: ISODate): StreakResult {
   let run = 0;
   let best = 0;
+  let bestEndedOn: ISODate | null = null;
   for (const d of eachDay(earliest(habit, done), today)) {
     if (!isScheduled(habit, d)) continue;
     if (done.has(d)) {
       run += 1;
-      best = Math.max(best, run);
+      if (run >= best) {
+        best = run;
+        bestEndedOn = d;
+      }
     } else if (d === today || isInGrace(habit, d) || d < habit.createdOn) {
       continue;
     } else {
       run = 0;
     }
   }
-  return { current: run, best };
+  return { current: run, best, bestEndedOn };
 }
 
 /** Streak for "X times a week" habits, judged week by week. */
@@ -119,6 +125,7 @@ function weeklyStreaks(habit: StreakHabit, done: Set<ISODate>, today: ISODate): 
   const thisWeek = startOfWeek(today);
   let run = 0;
   let best = 0;
+  let bestEndedOn: ISODate | null = null;
   for (let monday = startOfWeek(earliest(habit, done)); monday <= thisWeek; monday = addDays(monday, 7)) {
     const sunday = addDays(monday, 6);
     const count = countInRange(done, monday, sunday < today ? sunday : today);
@@ -128,12 +135,20 @@ function weeklyStreaks(habit: StreakHabit, done: Set<ISODate>, today: ISODate): 
 
     if (met || inProgress || graceWeek) {
       run += count;
-      best = Math.max(best, run);
+      if (count > 0 && run >= best) {
+        best = run;
+        bestEndedOn = lastDoneIn(done, monday, sunday < today ? sunday : today);
+      }
     } else {
       run = 0;
     }
   }
-  return { current: run, best };
+  return { current: run, best, bestEndedOn };
+}
+
+function lastDoneIn(done: Set<ISODate>, start: ISODate, end: ISODate): ISODate | null {
+  for (let d = end; d >= start; d = addDays(d, -1)) if (done.has(d)) return d;
+  return null;
 }
 
 /**

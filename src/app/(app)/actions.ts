@@ -6,6 +6,7 @@ import { z } from "zod";
 import { getCurrentProfile } from "@/lib/auth";
 import { safeTimezone, todayIn } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
+import { parseHabitForm } from "@/lib/habit-form";
 
 export type ActionResult = { ok: true } | { ok: false; error: string };
 
@@ -29,11 +30,23 @@ export async function setCheckIn(input: z.input<typeof checkInSchema>): Promise<
   const date = todayIn(profile.timezone);
   const { habitId, done } = parsed.data;
 
-  const { error } = done
-    ? await supabase
-        .from("check_ins")
-        .upsert({ habit_id: habitId, user_id: profile.id, date }, { onConflict: "habit_id,date", ignoreDuplicates: true })
-    : await supabase.from("check_ins").delete().eq("habit_id", habitId).eq("date", date);
+  let error: unknown = null;
+  if (done) {
+    // Amount goals log the habit's per-check-in amount, so check-ins stay one tap.
+    const { data: habit } = await supabase
+      .from("habits")
+      .select("goal_unit, amount_per_check_in")
+      .eq("id", habitId)
+      .eq("user_id", profile.id)
+      .maybeSingle();
+    if (!habit) return { ok: false, error: "That habit doesn't exist." };
+    const amount = habit.goal_unit ? habit.amount_per_check_in : null;
+    ({ error } = await supabase
+      .from("check_ins")
+      .upsert({ habit_id: habitId, user_id: profile.id, date, amount }, { onConflict: "habit_id,date", ignoreDuplicates: true }));
+  } else {
+    ({ error } = await supabase.from("check_ins").delete().eq("habit_id", habitId).eq("date", date));
+  }
 
   if (error) return { ok: false, error: "Couldn't save that check-in. Try again?" };
   revalidatePath("/", "layout");
@@ -42,72 +55,69 @@ export async function setCheckIn(input: z.input<typeof checkInSchema>): Promise<
 
 // ─── Habits ──────────────────────────────────────────────────
 
-const habitSchema = z
-  .object({
-    emoji: z.string().trim().min(1, "Pick an icon").max(16),
-    name: z.string().trim().min(1, "Give your habit a name").max(60, "Keep it under 60 characters"),
-    frequency: z.enum(["daily", "weekdays", "x_per_week", "custom"]),
-    timesPerWeek: z.coerce.number().int().min(1).max(7).optional(),
-    daysOfWeek: z.array(z.coerce.number().int().min(0).max(6)).optional(),
-    goalText: z.string().trim().max(80).optional(),
-    reminderOn: z.boolean(),
-    reminderTime: z
-      .string()
-      .regex(/^\d{2}:\d{2}$/)
-      .optional(),
-    isShared: z.boolean(),
-  })
-  .refine((v) => v.frequency !== "custom" || (v.daysOfWeek?.length ?? 0) > 0, {
-    message: "Pick at least one day",
-    path: ["daysOfWeek"],
-  })
-  .refine((v) => !v.reminderOn || Boolean(v.reminderTime), {
-    message: "Pick a reminder time",
-    path: ["reminderTime"],
-  });
-
 export type HabitFormState = { error?: string; fieldErrors?: Record<string, string> } | undefined;
 
 export async function createHabit(_prev: HabitFormState, formData: FormData): Promise<HabitFormState> {
-  const parsed = habitSchema.safeParse({
-    emoji: formData.get("emoji"),
-    name: formData.get("name"),
-    frequency: formData.get("frequency"),
-    timesPerWeek: formData.get("timesPerWeek") || undefined,
-    daysOfWeek: formData.getAll("daysOfWeek"),
-    goalText: formData.get("goalText") || undefined,
-    reminderOn: formData.get("reminderOn") === "on",
-    reminderTime: formData.get("reminderTime") || undefined,
-    isShared: formData.get("isShared") === "on",
-  });
-
-  if (!parsed.success) {
-    const fieldErrors: Record<string, string> = {};
-    for (const issue of parsed.error.issues) {
-      const key = String(issue.path[0] ?? "form");
-      fieldErrors[key] ??= issue.message;
-    }
-    return { fieldErrors };
-  }
-
-  const v = parsed.data;
   const profile = await getCurrentProfile();
-  const supabase = await createClient();
-  const { error } = await supabase.from("habits").insert({
-    user_id: profile.id,
-    emoji: v.emoji,
-    name: v.name,
-    frequency: v.frequency,
-    times_per_week: v.frequency === "x_per_week" ? (v.timesPerWeek ?? 3) : null,
-    days_of_week: v.frequency === "custom" ? [...new Set(v.daysOfWeek)].sort() : null,
-    goal_text: v.goalText || null,
-    reminder_time: v.reminderOn ? v.reminderTime : null,
-    is_shared: v.isShared,
-  });
+  const parsed = parseHabitForm(formData, todayIn(profile.timezone));
+  if (!parsed.ok) return { fieldErrors: parsed.fieldErrors };
 
+  const supabase = await createClient();
+  const { error } = await supabase.from("habits").insert({ ...parsed.fields, user_id: profile.id });
   if (error) return { error: "Couldn't create that habit. Try again?" };
   revalidatePath("/", "layout");
   redirect("/");
+}
+
+const habitIdSchema = z.uuid();
+
+/** Bound with the habit id: `updateHabit.bind(null, id)`. */
+export async function updateHabit(habitId: string, _prev: HabitFormState, formData: FormData): Promise<HabitFormState> {
+  if (!habitIdSchema.safeParse(habitId).success) return { error: "That habit doesn't exist." };
+  const profile = await getCurrentProfile();
+  const supabase = await createClient();
+
+  const { data: existing } = await supabase
+    .from("habits")
+    .select("goal_period, goal_starts_on")
+    .eq("id", habitId)
+    .eq("user_id", profile.id)
+    .maybeSingle();
+  if (!existing) return { error: "That habit doesn't exist." };
+
+  const keepStart = existing.goal_period === "by_date" ? existing.goal_starts_on : null;
+  const parsed = parseHabitForm(formData, todayIn(profile.timezone), keepStart);
+  if (!parsed.ok) return { fieldErrors: parsed.fieldErrors };
+
+  const { error } = await supabase.from("habits").update(parsed.fields).eq("id", habitId).eq("user_id", profile.id);
+  if (error) return { error: "Couldn't save your changes. Try again?" };
+  revalidatePath("/", "layout");
+  redirect(`/habits/${habitId}`);
+}
+
+export async function setArchived(habitId: string, archived: boolean): Promise<ActionResult> {
+  if (!habitIdSchema.safeParse(habitId).success) return { ok: false, error: "That habit doesn't exist." };
+  const profile = await getCurrentProfile();
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("habits")
+    .update({ archived_at: archived ? new Date().toISOString() : null })
+    .eq("id", habitId)
+    .eq("user_id", profile.id);
+  if (error) return { ok: false, error: "Couldn't update that habit. Try again?" };
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+/** Permanently deletes a habit and its check-ins. The UI confirms first. */
+export async function deleteHabit(habitId: string): Promise<ActionResult> {
+  if (!habitIdSchema.safeParse(habitId).success) return { ok: false, error: "That habit doesn't exist." };
+  const profile = await getCurrentProfile();
+  const supabase = await createClient();
+  const { error } = await supabase.from("habits").delete().eq("id", habitId).eq("user_id", profile.id);
+  if (error) return { ok: false, error: "Couldn't delete that habit. Try again?" };
+  revalidatePath("/", "layout");
+  redirect("/habits");
 }
 
 // ─── Friends ─────────────────────────────────────────────────

@@ -1,10 +1,18 @@
--- RLS privacy checks. Run with: npx supabase test db
+-- RLS privacy checks. Run with: npx supabase test db --remote
 -- Covers the most important rule: friends only see habits where
 -- is_shared = true AND the friendship is accepted.
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(16);
+select plan(21);
+
+-- Table privileges: RLS filters rows, but the role still needs a grant to
+-- touch the table at all (hosted projects don't auto-grant new tables).
+select ok(has_table_privilege('authenticated', 'public.profiles', 'select'), 'authenticated can select profiles');
+select ok((select bool_and(has_table_privilege('authenticated', 'public.habits', p)) from unnest(array['select','insert','update','delete']) p), 'authenticated can use habits');
+select ok((select bool_and(has_table_privilege('authenticated', 'public.check_ins', p)) from unnest(array['select','insert','delete']) p), 'authenticated can use check_ins');
+select ok(not has_table_privilege('anon', 'public.habits', 'select'), 'anon cannot read habits');
+select ok(not has_table_privilege('authenticated', 'public.profiles', 'delete'), 'authenticated cannot delete profiles');
 
 -- Users: billy, maya (accepted friend), jonah (pending), stranger
 insert into auth.users (id, email, raw_user_meta_data) values
@@ -13,7 +21,7 @@ insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-00000000000c', 'jonah@test.dev',  '{"username":"jonah"}'),
   ('00000000-0000-0000-0000-00000000000d', 'stranger@test.dev', '{"username":"stranger"}');
 
-select is((select count(*)::int from public.profiles), 4, 'signup trigger creates profiles');
+select is((select count(*)::int from public.profiles where id in ('00000000-0000-0000-0000-00000000000a','00000000-0000-0000-0000-00000000000b','00000000-0000-0000-0000-00000000000c','00000000-0000-0000-0000-00000000000d')), 4, 'signup trigger creates profiles');
 
 insert into public.habits (id, user_id, name, emoji, frequency, is_shared) values
   ('10000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000000b', 'Morning run', '🏃', 'daily', true),

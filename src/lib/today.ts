@@ -1,9 +1,10 @@
 import "server-only";
 import { cache } from "react";
 import { createClient } from "./supabase/server";
+import { getFriendIds } from "./friends";
 import type { CurrentProfile } from "./auth";
 import { addDays, localHour, todayIn, weekDates, type ISODate } from "./dates";
-import { frequencyLabel, tileColor, toStreakHabit, type TodayHabit } from "./habits";
+import { frequencyLabel, goalLabel, tileColor, toStreakHabit, type TodayHabit } from "./habits";
 import { computeStreaks, graceDaysLeft, isDueToday, isInGrace, isScheduled } from "./streaks";
 import type { DayState } from "./streaks";
 
@@ -92,7 +93,7 @@ export async function getTodayData(profile: CurrentProfile): Promise<TodayData> 
       id: row.id,
       name: row.name,
       emoji: row.emoji,
-      goalText: row.goal_text,
+      goalText: goalLabel(row),
       frequencyLabel: frequencyLabel(row),
       doneToday,
       streakBefore,
@@ -146,14 +147,9 @@ export async function getTodayData(profile: CurrentProfile): Promise<TodayData> 
 
 /** Accepted friends with their progress today (shared habits only — RLS enforces this). */
 async function getSquadToday(userId: string, now: Date): Promise<SquadMember[]> {
-  const supabase = await createClient();
-  const { data: friendships } = await supabase
-    .from("friendships")
-    .select("requester_id, addressee_id")
-    .eq("status", "accepted");
-
-  const friendIds = (friendships ?? []).map((f) => (f.requester_id === userId ? f.addressee_id : f.requester_id));
+  const friendIds = await getFriendIds(userId);
   if (friendIds.length === 0) return [];
+  const supabase = await createClient();
 
   const [{ data: profiles }, { data: habits }, { data: checks }] = await Promise.all([
     supabase.from("profiles").select("id, username, display_name, avatar_color, timezone").in("id", friendIds),

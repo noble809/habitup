@@ -271,6 +271,8 @@ export const fr = {
     unarchive: "↩︎ Désarchiver",
     delete: "Supprimer l'habitude",
     deleteAria: (name: string) => `Supprimer ${name} ?`,
+    deleteOpen: (name: string) => `Supprimer ${name}`,
+    deleteYes: "Oui, supprimer",
     deleteConfirmBefore: "Supprimer ",
     deleteConfirmAfter:
       " et toutes ses validations ? C'est définitif. Archiver garde l'historique à la place.",

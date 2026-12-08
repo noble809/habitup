@@ -4,7 +4,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(31);
+select plan(37);
 
 -- Table privileges: RLS filters rows, but the role still needs a grant to
 -- touch the table at all (hosted projects don't auto-grant new tables).
@@ -133,6 +133,23 @@ select pg_temp.act_as('00000000-0000-0000-0000-00000000000b');
 delete from public.friendships where requester_id = '00000000-0000-0000-0000-00000000000d' and addressee_id = '00000000-0000-0000-0000-00000000000b' and status = 'pending';
 reset role;
 select is((select count(*)::int from public.friendships where requester_id = '00000000-0000-0000-0000-00000000000d'), 0, 'the addressee can decline by deleting the request');
+
+-- ── Email reminders ──
+select ok(not has_table_privilege('authenticated', 'public.reminder_sends', 'select'), 'users cannot read the reminder log');
+select ok(not has_table_privilege('authenticated', 'public.reminder_sends', 'insert'), 'users cannot write to the reminder log');
+select is((select email_reminders from public.profiles where id = '00000000-0000-0000-0000-00000000000b'), true, 'email reminders are on by default');
+
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000b');
+update public.profiles set email_reminders = false where id = '00000000-0000-0000-0000-00000000000b';
+-- Billy tries to turn Maya's reminders off too.
+update public.profiles set email_reminders = false where id = '00000000-0000-0000-0000-00000000000a';
+reset role;
+select is((select email_reminders from public.profiles where id = '00000000-0000-0000-0000-00000000000b'), false, 'users can turn their own reminder emails off');
+select is((select email_reminders from public.profiles where id = '00000000-0000-0000-0000-00000000000a'), true, 'users cannot change someone else''s reminder setting');
+
+insert into public.reminder_sends (habit_id, date) values ('10000000-0000-0000-0000-000000000001', '2026-12-08');
+delete from public.habits where id = '10000000-0000-0000-0000-000000000001';
+select is((select count(*)::int from public.reminder_sends), 0, 'deleting a habit deletes its reminder log');
 
 select * from finish();
 rollback;

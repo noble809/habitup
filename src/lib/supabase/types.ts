@@ -202,6 +202,7 @@ export type Database = {
           avatar_color: string
           created_at: string
           display_name: string | null
+          email_reminders: boolean
           id: string
           timezone: string
           username: string
@@ -211,6 +212,7 @@ export type Database = {
           avatar_color?: string
           created_at?: string
           display_name?: string | null
+          email_reminders?: boolean
           id: string
           timezone?: string
           username: string
@@ -219,6 +221,7 @@ export type Database = {
           avatar_color?: string
           created_at?: string
           display_name?: string | null
+          email_reminders?: boolean
           id?: string
           timezone?: string
           username?: string
@@ -271,6 +274,33 @@ export type Database = {
             columns: ["to_user"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      reminder_sends: {
+        Row: {
+          date: string
+          habit_id: string
+          sent_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          date: string
+          habit_id: string
+          sent_at?: string
+        }
+        Update: {
+          date?: string
+          habit_id?: string
+          sent_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reminder_sends_habit_id_fkey"
+            columns: ["habit_id"]
+            isOneToOne: false
+            referencedRelation: "habits"
             referencedColumns: ["id"]
           },
         ]

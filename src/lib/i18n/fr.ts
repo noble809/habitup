@@ -539,7 +539,61 @@ export const fr = {
     },
   },
 
-  comingSoon: {
-    reminders: { title: "Rappels", blurb: "Les réglages des rappels arrivent bientôt." },
+  reminders: {
+    title: "Rappels",
+    subtitle: "Un petit e-mail au bon moment, seulement si l'habitude est prévue et pas encore faite.",
+    subtitleShort: "Un petit e-mail au bon moment.",
+    email: {
+      title: "Rappels par e-mail",
+      sentTo: (email: string) => `Envoyés à ${email}`,
+      toggle: "Recevoir les rappels par e-mail",
+      on: "Activés",
+      off: "En pause. Aucun e-mail ne partira.",
+      test: "M'envoyer un e-mail test",
+      testSending: "Envoi…",
+      testSent: "C'est parti ! Regarde ta boîte mail 📬",
+      notConfigured: "L'envoi d'e-mails n'est pas encore configuré sur ce serveur.",
+    },
+    list: {
+      title: "Tes habitudes",
+      timeLabel: (name: string) => `Heure du rappel pour ${name}`,
+      toggle: (name: string) => `Rappel pour ${name}`,
+      saved: "Enregistré",
+      empty: "Pas encore d'habitude. Crée-en une pour programmer un rappel.",
+    },
+    next: {
+      title: "Prochain rappel",
+      today: (time: string) => `Aujourd'hui à ${time}`,
+      tomorrow: (time: string) => `Demain à ${time}`,
+      none: "Aucun rappel prévu. Choisis une heure pour une habitude.",
+      paused: "Les e-mails sont en pause.",
+    },
+    how: {
+      title: "Comment ça marche",
+      body: "Tu reçois un seul e-mail par habitude et par jour, à l'heure choisie (dans ton fuseau horaire). Si tu l'as déjà validée ou si elle n'est pas prévue ce jour-là, on ne t'embête pas.",
+    },
+    errors: {
+      saveFailed: "Impossible d'enregistrer ce rappel. On réessaie ?",
+      testFailed: "L'e-mail test n'est pas parti. Réessaie dans un instant.",
+      testTooSoon: "Un e-mail test vient de partir. Attends une minute avant d'en renvoyer un.",
+    },
+    unsubscribed: {
+      title: "Rappels désactivés",
+      body: "Tu ne recevras plus de rappels par e-mail. Tu peux les réactiver quand tu veux depuis la page Rappels.",
+      invalid: "Ce lien n'est pas valide. Tu peux couper les rappels depuis la page Rappels de l'app.",
+      back: "Ouvrir HabitUp",
+    },
+  },
+
+  reminderEmail: {
+    subjectOne: (emoji: string, name: string) => `${emoji} C'est l'heure : ${name}`,
+    subjectMany: (n: number) => `⏰ ${n} habitudes t'attendent aujourd'hui`,
+    testSubject: "⏰ Test : tes rappels HabitUp fonctionnent",
+    greeting: (name: string) => `Salut ${name} 👋`,
+    intro: (n: number) => (n === 1 ? "Petit rappel pour aujourd'hui :" : "Petit rappel, ces habitudes t'attendent :"),
+    testIntro: "Ceci est un test. Voici à quoi ressembleront tes rappels :",
+    cta: "Valider dans HabitUp",
+    why: "Tu reçois cet e-mail parce que tu as activé les rappels sur HabitUp.",
+    unsubscribe: "Ne plus recevoir de rappels",
   },
 };

@@ -80,8 +80,19 @@ Mainly students and young adults who want a simple, motivating way to organise t
 
 ### 5.7 Reminders
 - A reminder time per habit.
-- Delivered as an email, plus a browser push notification if the user allows it.
+- **Email only for the MVP** (decided by Billy, 2026-12-08). Browser push may come later.
 - The Today screen shows the "Next reminder" card.
+- **When an email goes out:** once the habit's reminder time has passed in the user's timezone (up to 60 min late, so a slow job run doesn't lose it), only if the habit is due that day and not done yet, and **at most once per habit per day** (`reminder_sends`). Reminders due at the same run are grouped into one email.
+- **Reminders page (`/reminders`)**, not in Figma: a master "email reminders" switch (`profiles.email_reminders`, on by default), a "send me a test email" button, one row per habit (switch + time, saved instantly), a sun "Next reminder" card and a short "how it works" card.
+- Every email has a signed one-click unsubscribe link (`/unsubscribe`, POST only so link scanners can't trigger it) and `List-Unsubscribe` headers.
+- **How it runs:** Supabase `pg_cron` calls `POST /api/reminders/send` every 5 minutes with `Authorization: Bearer $REMINDERS_SECRET` (Vercel's free plan only allows daily crons). The route uses the service role key and sends through Resend's HTTP API (no SDK).
+- **Setup (once):**
+  1. `npx supabase db push --remote` (migration `email_reminders`), then `npm run db:types`.
+  2. Create a Resend account and API key. Set `RESEND_API_KEY`, `REMINDERS_SECRET` (`openssl rand -hex 32`) and `SUPABASE_SERVICE_ROLE_KEY` in `.env.local` and in Vercel. Until a domain is verified in Resend, leave `REMINDERS_FROM` empty: the test sender only delivers to the Resend account's own address.
+  3. After deploying, in the Supabase SQL editor run:
+     `select vault.create_secret('https://<your-app>/api/reminders/send', 'reminders_url');`
+     `select vault.create_secret('<same value as REMINDERS_SECRET>', 'reminders_cron_secret');`
+     The cron job does nothing until both exist.
 
 ### 5.8 Accountability partners (friends)
 - Add friends by **@username** only (decided 2026-12-08). Email lookup would let anyone check whether an email has an account, so it's left out of the MVP. They must accept the request; if they had already asked you, adding them accepts their request.
@@ -214,7 +225,9 @@ Use the user's **timezone** to decide what "today" means.
 | `/habits/[id]/edit` | Edit habit (reuses the New habit form) + archive / delete. Not in Figma. |
 | `/habits` | My habits list (active + archived). Not in Figma, built simply. |
 | `/calendar` | Month overview across habits. Not in Figma, built from §5.6. |
-| `/reminders`, `/settings` | Not designed yet |
+| `/reminders` | Reminder settings (§5.7). Not in Figma. |
+| `/unsubscribe` | Public page behind the email unsubscribe link. |
+| `/settings` | Not designed yet |
 
 ## 9. Milestones (suggested)
 
@@ -237,4 +250,4 @@ Use the user's **timezone** to decide what "today" means.
 
 - Deadline for the school project?
 - Should XP/levels (shown in the sidebar mock-up) be a real feature or decoration?
-- Are reminders email only for now, or is browser push needed for the MVP?
+- ~~Are reminders email only for now?~~ Yes, email only for the MVP (2026-12-08).

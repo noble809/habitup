@@ -4,7 +4,7 @@ import { cn } from "./cn";
 /** 52 × 30 switch backed by a real checkbox (works in forms + keyboard). */
 export function Toggle({ label, className, ...props }: Omit<ComponentProps<"input">, "type"> & { label: string }) {
   return (
-    <label className={cn("relative inline-flex min-h-11 cursor-pointer items-center", className)}>
+    <label className={cn("relative inline-flex min-h-12 cursor-pointer items-center", className)}>
       <input type="checkbox" role="switch" className="peer sr-only" aria-label={label} {...props} />
       <span
         aria-hidden

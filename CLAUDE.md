@@ -59,6 +59,10 @@ src/
     @modal/(.)habits/new/              # New habit as modal (desktop) / sheet (mobile) — slot lives at the root layout
     (app)/calendar/page.tsx            # Month overview across habits (view-only)
     (app)/friends/page.tsx
+    (app)/reminders/page.tsx           # Reminder settings (+ actions.ts)
+    api/reminders/send/route.ts        # reminders job (pg_cron → here, Bearer REMINDERS_SECRET)
+    api/reminders/unsubscribe/route.ts # signed one-click unsubscribe (POST)
+    unsubscribe/page.tsx               # public confirm page for that link
     (app)/wrap/page.tsx                # Weekly wrap (+ wrap/image/route.tsx: share PNG)
     auth/callback/route.ts             # Supabase OAuth callback
   components/
@@ -66,11 +70,12 @@ src/
                  # CheckButton, CalendarDay, Toggle, ProgressBar, ProgressRing, Card
     habits/      # HabitRow, HabitForm, ConsistencyCalendar, StatsCards, GoalCard
     calendar/    # MonthOverview (grid + day panel)
+    reminders/   # EmailSettings, ReminderRow
     friends/     # FriendCard, FriendRequest, OutgoingRequests, AddFriend, ReactButton, ActivityFeed, SquadToday
     wrap/        # StoryCard, DayChart, Leaderboard, NeedsLove, WrapStories (mobile), ShareWrapButton, CountUp
     layout/      # Sidebar, TabBar, NavItem
   lib/
-    supabase/    # server.ts, client.ts, middleware.ts (used by src/proxy.ts), types.ts (generated)
+    supabase/    # server.ts, client.ts, admin.ts (service role, server jobs only), middleware.ts (used by src/proxy.ts), types.ts (generated)
     auth.ts      # getCurrentProfile() — the data access layer for the signed-in user
     today.ts     # server-only queries for the Today screen
     habit-detail.ts  # server-only loader for Habit detail
@@ -78,6 +83,11 @@ src/
     activity.ts  # Squad activity feed builder (pure, unit tested)
     calendar.ts  # server-only loader for the Calendar page
     calendar-overview.ts  # month overview grading per day (pure, unit tested)
+    reminders.ts # who gets a reminder email now + next reminder (pure, unit tested)
+    reminder-email.ts  # email subject/HTML/text (pure, unit tested)
+    reminders-data.ts  # server-only loader for /reminders
+    email.ts     # server-only Resend sender (fetch)
+    unsubscribe-token.ts  # HMAC tokens for unsubscribe links
     wrap.ts      # weekly wrap stats + leaderboard ranking (pure, unit tested)
     weekly-wrap.ts   # server-only loader for /wrap and its share image
     brand-colors.ts  # palette as hex, only for next/og images
@@ -144,8 +154,10 @@ Component names should match the Figma components (Button, Habit row → `HabitR
 ```
 NEXT_PUBLIC_SUPABASE_URL=
 NEXT_PUBLIC_SUPABASE_ANON_KEY=
-SUPABASE_SERVICE_ROLE_KEY=        # server only: reminders job
-RESEND_API_KEY=                   # or other email provider, for reminders
+SUPABASE_SERVICE_ROLE_KEY=        # server only: reminders job + unsubscribe links
+RESEND_API_KEY=                   # server only: reminder emails (Resend)
+REMINDERS_FROM=                   # sender; empty = Resend test sender
+REMINDERS_SECRET=                 # cron auth + signs unsubscribe links
 NEXT_PUBLIC_VAPID_PUBLIC_KEY=     # web push (optional)
 VAPID_PRIVATE_KEY=
 ```
@@ -155,4 +167,3 @@ Google sign-in is configured in the Supabase dashboard (Auth → Providers → G
 ## Open questions (check with Billy)
 
 - Whether XP/levels are a real feature.
-- Whether reminders are email-only for the MVP.

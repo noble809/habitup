@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { supabaseEnv } from "./env";
 import type { Database } from "./types";
 
-const PUBLIC_PATHS = ["/login", "/signup", "/forgot-password", "/auth"];
+const PUBLIC_PATHS = ["/login", "/signup", "/forgot-password", "/auth", "/unsubscribe", "/api/reminders"];
 
 /** Refreshes the Supabase session cookie and gates signed-in routes. */
 export async function updateSession(request: NextRequest) {

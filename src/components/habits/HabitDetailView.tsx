@@ -55,11 +55,11 @@ export function HabitDetailView({ d }: { d: HabitDetail }) {
     <div className="pb-20 md:pb-0">
       {/* Mobile top bar */}
       <div className="mb-5 flex items-center justify-between md:hidden">
-        <Link href="/habits" aria-label={x.back} className="flex size-11 items-center justify-center rounded-pill border-2 border-ink bg-white">
+        <Link href="/habits" aria-label={x.back} className="flex size-12 items-center justify-center rounded-pill border-2 border-ink bg-white">
           ←
         </Link>
         <span className="text-body-m font-bold text-ink-soft">{x.habit}</span>
-        <Link href={editHref} aria-label={x.edit} className="flex size-11 items-center justify-center rounded-pill border-2 border-ink bg-white">
+        <Link href={editHref} aria-label={x.edit} className="flex size-12 items-center justify-center rounded-pill border-2 border-ink bg-white">
           ⋯
         </Link>
       </div>
@@ -120,7 +120,7 @@ export function HabitDetailView({ d }: { d: HabitDetail }) {
 
       <StatsCards stats={stats} />
 
-      <div className="mt-6 grid gap-6 lg:mt-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-7">
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:mt-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-7">
         <ConsistencyCalendar habitId={habit.id} calendar={d.calendar} />
 
         <div className="flex flex-col gap-6">

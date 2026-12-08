@@ -29,7 +29,7 @@ export function ChipInput({ type = "radio", label, className, ...props }: ChipIn
       <input type={type} className="peer sr-only" {...props} />
       <span
         className={cn(
-          "inline-flex min-h-11 items-center rounded-pill border-2 border-ink bg-white px-4 text-label",
+          "inline-flex min-h-12 items-center rounded-pill border-2 border-ink bg-white px-4 text-label",
           "peer-checked:bg-ink peer-checked:text-white peer-checked:shadow-pop-sm",
           "peer-focus-visible:outline-[2.5px] peer-focus-visible:outline-violet peer-focus-visible:outline-offset-2",
         )}

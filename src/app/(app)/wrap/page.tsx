@@ -78,7 +78,7 @@ export default async function WrapPage({ searchParams }: PageProps<"/wrap">) {
         <div className="flex flex-col gap-6 md:gap-8">
           <WrapStories data={data} />
 
-          <section aria-label={w.title} className="grid gap-5 md:grid-cols-3 md:gap-6 md:px-2 md:pt-2">
+          <section aria-label={w.title} className="grid grid-cols-1 gap-5 md:grid-cols-3 md:gap-6 md:px-2 md:pt-2">
             <StoryCard tone="violet" step={1} label={w.checkIns.label} emoji="🚀" value={<CountUp value={wrap.checkIns} />} className="md:-rotate-2">
               {w.checkIns.text(wrap.checkIns, wrap.lastWeek, wrap.bestWeekEver)}
             </StoryCard>
@@ -116,7 +116,7 @@ export default async function WrapPage({ searchParams }: PageProps<"/wrap">) {
             </StoryCard>
           </section>
 
-          <div className="grid gap-5 md:grid-cols-2 md:gap-6 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-6 lg:grid-cols-3">
             <Card>
               <h2 className="mb-4 font-display text-h3">{w.days.title}</h2>
               <DayChart days={wrap.days} />

@@ -28,7 +28,7 @@ export default async function TodayPage() {
             {greetingFor(data.hour)}, {firstName} <span aria-hidden>{emoji}</span>
           </h1>
         </div>
-        <ButtonLink href="/habits/new" className="hidden md:inline-flex">
+        <ButtonLink href="/habits/new" className="shrink-0 max-md:hidden">
           {t.common.newHabit}
         </ButtonLink>
         <Avatar name={name} color={profile.avatar_color} className="md:hidden" />

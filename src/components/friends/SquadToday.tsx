@@ -12,7 +12,7 @@ export function SquadToday({ squad }: { squad: SquadMember[] }) {
     <Card>
       <div className="mb-4 flex items-baseline justify-between">
         <h2 className="font-display text-h3">{q.title}</h2>
-        <Link href="/friends" className="text-label text-violet hover:underline">
+        <Link href="/friends" className="-my-3 inline-flex min-h-12 items-center text-label text-violet hover:underline">
           {q.seeAll}
         </Link>
       </div>

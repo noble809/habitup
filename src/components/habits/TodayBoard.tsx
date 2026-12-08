@@ -89,7 +89,7 @@ export function TodayBoard({
         )}
       </section>
 
-      <div className="mt-6 grid gap-6 lg:mt-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-7">
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:mt-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-7">
         <section aria-labelledby="todays-habits">
           <div className="mb-3 flex items-baseline justify-between gap-2">
             <h2 id="todays-habits" className="font-display text-h2">

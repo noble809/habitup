@@ -47,7 +47,7 @@ export function Sidebar({ profile, topStreak }: { profile: CurrentProfile; topSt
           <form action={signOut}>
             <button
               type="submit"
-              className="min-h-11 rounded-pill px-3 text-label text-ink-soft hover:bg-cream hover:text-ink"
+              className="min-h-12 rounded-pill px-3 text-label text-ink-soft hover:bg-cream hover:text-ink"
             >
               {t.nav.signOut}
             </button>

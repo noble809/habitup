@@ -28,7 +28,7 @@ export default async function RemindersPage() {
         </p>
       </header>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-7">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-7">
         <div className="flex min-w-0 flex-col gap-6">
           <EmailSettings email={d.email} enabled={d.emailReminders} configured={d.configured} />
 

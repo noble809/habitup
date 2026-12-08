@@ -9,7 +9,7 @@ import { t } from "@/lib/i18n";
 const c = t.calendar;
 
 function MonthLink({ href, label, children }: { href: string | null; label: string; children: string }) {
-  const cls = "flex size-11 items-center justify-center rounded-pill text-h3";
+  const cls = "flex size-12 items-center justify-center rounded-pill text-h3";
   return href ? (
     <Link href={href} aria-label={label} className={cn(cls, "hover:bg-violet-soft")} scroll={false}>
       {children}

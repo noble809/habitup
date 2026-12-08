@@ -38,7 +38,7 @@ export default async function FriendsPage() {
         ))}
         <OutgoingRequests requests={data.outgoing} />
 
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-7">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-7">
           <section aria-label={f.title} className="@container">
             {data.friends.length === 0 ? (
               <div className="rounded-card border-2 border-dashed border-ink bg-white p-6 text-center md:p-10">
@@ -49,7 +49,7 @@ export default async function FriendsPage() {
                 <p className="mt-1 text-body-m text-ink-soft">{f.empty.blurb}</p>
               </div>
             ) : (
-              <ul className="grid gap-4 @2xl:grid-cols-2 md:gap-5">
+              <ul className="grid grid-cols-1 gap-4 @2xl:grid-cols-2 md:gap-5">
                 {data.friends.map((friend, i) => (
                   <li
                     key={friend.id}

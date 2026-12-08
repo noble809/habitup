@@ -70,7 +70,7 @@ export function DeleteHabitButton({ habitId, name }: { habitId: string; name: st
               if (res && !res.ok) setError(res.error);
             })
           }
-          className="pop-press inline-flex min-h-11 items-center rounded-pill border-2 border-ink bg-flame px-4 text-label text-white shadow-pop-md disabled:opacity-50"
+          className="pop-press inline-flex min-h-12 items-center rounded-pill border-2 border-ink bg-flame px-4 text-label text-white shadow-pop-md disabled:opacity-50"
         >
           {pending ? m.deleting : m.deleteForever}
         </button>

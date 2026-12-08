@@ -62,7 +62,7 @@ export function MonthOverview({ overview, header }: { overview: Overview; header
   const day = overview.weeks.flat().find((d) => d?.date === selected) ?? null;
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-7">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-7">
       <Card className="md:p-7 lg:self-start">
         {header}
 

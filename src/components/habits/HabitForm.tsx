@@ -39,7 +39,7 @@ function FieldError({ message }: { message?: string }) {
 }
 
 const smallInput =
-  "min-h-11 w-full rounded-md border-2 border-ink bg-white px-3 text-body-m focus:border-violet focus:shadow-pop-sm focus:outline-none";
+  "min-h-12 w-full rounded-md border-2 border-ink bg-white px-3 text-body-m focus:border-violet focus:shadow-pop-sm focus:outline-none";
 
 export function HabitForm({
   inModal = false,
@@ -86,7 +86,7 @@ export function HabitForm({
             type="button"
             onClick={() => router.back()}
             aria-label={t.common.close}
-            className="flex size-11 items-center justify-center rounded-pill border-2 border-ink bg-white text-h3"
+            className="flex size-12 items-center justify-center rounded-pill border-2 border-ink bg-white text-h3"
           >
             ✕
           </button>
@@ -151,7 +151,7 @@ export function HabitForm({
               name="timesPerWeek"
               value={timesPerWeek}
               onChange={(e) => setTimesPerWeek(Number(e.target.value))}
-              className="min-h-11 rounded-md border-2 border-ink bg-white px-3 text-body-m"
+              className="min-h-12 rounded-md border-2 border-ink bg-white px-3 text-body-m"
             >
               {[1, 2, 3, 4, 5, 6].map((n) => (
                 <option key={n} value={n}>
@@ -192,7 +192,7 @@ export function HabitForm({
               ▾
             </span>
           </summary>
-          <div className="grid gap-4 border-t-2 border-line-soft p-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 border-t-2 border-line-soft p-4 sm:grid-cols-2">
             <div>
               <label htmlFor="goalTarget" className="text-label">
                 {f.target}
@@ -288,7 +288,7 @@ export function HabitForm({
                 name="reminderTime"
                 defaultValue={habit?.reminder_time?.slice(0, 5) ?? "18:30"}
                 aria-label={f.reminderTime}
-                className="mt-2 min-h-11 rounded-pill border-2 border-ink bg-sun px-4 text-label"
+                className="mt-2 min-h-12 rounded-pill border-2 border-ink bg-sun px-4 text-label"
               />
             )}
           </div>

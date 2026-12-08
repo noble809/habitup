@@ -68,7 +68,7 @@ export default async function MyHabitsPage() {
             {t.habits.activeCount(active.length)}
           </p>
         </div>
-        <ButtonLink href="/habits/new" className="hidden md:inline-flex">
+        <ButtonLink href="/habits/new" className="shrink-0 max-md:hidden">
           {t.common.newHabit}
         </ButtonLink>
       </header>
@@ -85,7 +85,7 @@ export default async function MyHabitsPage() {
           </ButtonLink>
         </div>
       ) : (
-        <ul className="grid gap-4 lg:grid-cols-2">
+        <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {active.map((h) => (
             <li key={h.id}>
               <HabitCard habit={h} streak={streakOf(h)} />
@@ -99,7 +99,7 @@ export default async function MyHabitsPage() {
           <h2 id="archived" className="mb-3 font-display text-h2">
             {t.habits.archived} <span aria-hidden>📦</span>
           </h2>
-          <ul className="grid gap-4 lg:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             {archived.map((h) => (
               <li key={h.id}>
                 <HabitCard habit={h} streak={streakOf(h)} />

@@ -256,6 +256,6 @@ The app is in French: use "tu", keep wording gender-neutral, and put every strin
 ## 9. Not designed yet
 
 - Sign-up and first-time setup (pick your first habits).
-- Reminders and settings screens. The "Calendar" and "My habits" list pages are also not designed yet.
+- Reminders and settings screens. The "Calendar" and "My habits" list pages are not in Figma; they were built from the existing tokens (Calendar: project.md §5.6).
 - Empty states: no habits yet, no friends yet.
 - Dark mode.

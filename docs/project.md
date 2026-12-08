@@ -74,6 +74,9 @@ Mainly students and young adults who want a simple, motivating way to organise t
 ### 5.6 Consistency calendar
 - A month grid per habit with states Done, Missed, Grace, Today and Future.
 - Stats: current streak, best streak, completion %, total check-ins.
+- **Calendar page (`/calendar`)**, decided by Billy 2026-12-08: one month grid across all habits. Each day is graded by the habits due that day: **all done** (lime), **some** (lime-soft), **none** (white), **grace** (nothing done, every miss in a grace period), **rest** (nothing due). A small bar in each cell shows done/due so the grade isn't colour-only. Tapping a day opens a panel listing that day's habits and their state. Filter chips switch to one habit. Months go from the oldest habit to now (`?month=YYYY-MM&habit=<id>`).
+- The calendar is **view-only**: check-ins are only made (or undone) for today, so past streaks can't be rewritten.
+- x-per-week habits have no fixed days, so they only count on days they were done (and today while the week's target isn't met). Archived habits count up to the day they were archived.
 
 ### 5.7 Reminders
 - A reminder time per habit.
@@ -204,7 +207,8 @@ Use the user's **timezone** to decide what "today" means.
 | `/wrap` | 06 / M06 Weekly wrap |
 | `/habits/[id]/edit` | Edit habit (reuses the New habit form) + archive / delete. Not in Figma. |
 | `/habits` | My habits list (active + archived). Not in Figma, built simply. |
-| `/calendar`, `/reminders`, `/settings` | Not designed yet |
+| `/calendar` | Month overview across habits. Not in Figma, built from §5.6. |
+| `/reminders`, `/settings` | Not designed yet |
 
 ## 9. Milestones (suggested)
 

@@ -421,8 +421,48 @@ export const fr = {
     nudgeSent: (name: string) => `Tu as donné un coup de pouce à ${name}`,
   },
 
+  calendarPage: {
+    title: "Calendrier",
+    subtitle: "Ton mois en un coup d'œil. Touche un jour pour voir le détail.",
+    subtitleShort: "Ton mois en un coup d'œil.",
+    filterLabel: "Filtrer par habitude",
+    allHabits: "Toutes",
+    perfectDays: (n: number) => `${n} ${plural(n, "jour parfait", "jours parfaits")}`,
+    checkIns: (n: number) => `${n} ${plural(n, "validation", "validations")}`,
+    legend: {
+      all: "Tout fait",
+      some: "En partie",
+      none: "Rien fait",
+      grace: "Jour de grâce",
+      today: "Aujourd'hui",
+    },
+    dayAria: (date: string, done: number, due: number) =>
+      due === 0 ? `${date}, rien de prévu` : `${date}, ${done} sur ${due} ${plural(due, "faite", "faites")}`,
+    graceAria: "jour de grâce",
+    todayAria: "aujourd'hui",
+    panel: {
+      summary: (done: number, due: number) =>
+        due === 0 ? "Rien de prévu" : `${done} sur ${due} ${plural(due, "faite", "faites")}`,
+      allDone: "Journée parfaite 🎉",
+      rest: "Rien de prévu ce jour-là. Repos bien mérité 😌",
+      future: "Ce jour n'est pas encore arrivé.",
+      before: "Tu n'avais pas encore d'habitude ce jour-là.",
+      openHabit: (name: string) => `Voir ${name}`,
+    },
+    states: {
+      done: "Fait",
+      missed: "Manqué",
+      grace: "Jour de grâce",
+      todo: "À faire",
+      off: "Pas prévu",
+    },
+    empty: {
+      title: "Ton calendrier est vide",
+      blurb: "Crée ta première habitude et chaque jour viendra le remplir.",
+    },
+  },
+
   comingSoon: {
-    calendar: { title: "Calendrier", blurb: "Ton calendrier de régularité arrive bientôt." },
     reminders: { title: "Rappels", blurb: "Les réglages des rappels arrivent bientôt." },
     wrap: { title: "Bilan de la semaine", blurb: "Ta semaine, résumée. Bientôt dispo !" },
   },

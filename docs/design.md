@@ -212,7 +212,7 @@ The app should feel alive, but every animation must respect `prefers-reduced-mot
 **05 · Friends**
 - **Header:** "Your squad 👯" and an "Add a friend" input with an "Invite" button.
 - **Friend request banner** (pink-soft): avatar, text, and Decline/Accept buttons.
-- **Friend cards** (2-col grid, 330 wide): avatar, name, @username, streak badge, a "Today x / y" progress bar, shared habit chips, and a button. The button is "🎉 Send a cheer" if they're done for the day, otherwise "👋 Give a nudge".
+- **Friend cards** (2-col grid, 330 wide): avatar, name, @username, streak badge, a "Today x / y" progress bar, shared habit chips, and a button. The button is "🎉 Send a cheer" if they're done for the day, otherwise "👋 Give a nudge". It turns into a "Sent ✨" label once sent (one of each per day) and is hidden when they have nothing due today. A "⋯" button opens a confirm to remove the friend (not in Figma).
 - **Squad activity feed** (right column): avatar, event text, time and emoji.
 
 **06 · Weekly wrap**

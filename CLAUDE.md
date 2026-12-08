@@ -64,7 +64,7 @@ src/
     ui/          # design-system pieces: Button, Chip, Input, Avatar, StreakBadge,
                  # CheckButton, CalendarDay, Toggle, ProgressBar, ProgressRing, Card
     habits/      # HabitRow, HabitForm, ConsistencyCalendar, StatsCards, GoalCard
-    friends/     # FriendCard, FriendRequest, ActivityFeed
+    friends/     # FriendCard, FriendRequest, OutgoingRequests, AddFriend, ReactButton, ActivityFeed, SquadToday
     wrap/        # StoryCard, DayChart, Leaderboard
     layout/      # Sidebar, TabBar, NavItem
   lib/
@@ -72,7 +72,9 @@ src/
     auth.ts      # getCurrentProfile() — the data access layer for the signed-in user
     today.ts     # server-only queries for the Today screen
     habit-detail.ts  # server-only loader for Habit detail
-    friends.ts   # getFriendIds() (accepted friends)
+    friends.ts   # server-only: friendships, squad progress (Today + Friends), getFriendsPageData()
+    activity.ts  # Squad activity feed builder (pure, unit tested)
+    friend-form.ts   # zod validation for the add-a-friend input (pure, unit tested)
     goals.ts     # goal progress + "on track" (pure, unit tested)
     habit-form.ts    # zod validation for New/Edit habit (pure, unit tested)
     streaks.ts   # streak + grace-period logic (pure functions, unit tested)

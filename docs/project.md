@@ -81,10 +81,11 @@ Mainly students and young adults who want a simple, motivating way to organise t
 - The Today screen shows the "Next reminder" card.
 
 ### 5.8 Accountability partners (friends)
-- Add friends by @username or email. They must accept the request.
+- Add friends by **@username** only (decided 2026-12-08). Email lookup would let anyone check whether an email has an account, so it's left out of the MVP. They must accept the request; if they had already asked you, adding them accepts their request.
+- **Declining deletes the request**, so the sender just sees it disappear and either person can ask again later. Either person can cancel a pending request or remove a friend, which hides shared habits straight away.
 - Friends can see your **shared** habits, today's progress and streaks. Unshared habits stay private.
-- Send a **cheer** 🎉 to a friend who finished their day, or a **nudge** 👋 to one who hasn't.
-- A "Squad activity" feed shows friends' check-ins, streak milestones, cheers and new habits.
+- Send a **cheer** 🎉 to a friend who finished their day, or a **nudge** 👋 to one who hasn't. At most **one of each per friend per day** (UTC date, enforced by a unique index), so nudges can't become spam.
+- A "Squad activity" feed shows the last 7 days of friends' check-ins, streak milestones (7, 14, 21, 30, 50, 75, 100… days), new shared habits, and cheers/nudges you sent or received. It's built from existing tables in `src/lib/activity.ts` (no feed table), so it only ever shows what RLS already lets you read.
 
 ### 5.9 Weekly wrap
 - A summary of the past week (Mon–Sun), shown as tappable story cards:
@@ -156,7 +157,7 @@ friendships (
   id uuid primary key default gen_random_uuid(),
   requester_id uuid references profiles(id) on delete cascade,
   addressee_id uuid references profiles(id) on delete cascade,
-  status text not null default 'pending',   -- 'pending' | 'accepted' | 'declined'
+  status text not null default 'pending',   -- 'pending' | 'accepted' ('declined' is allowed by the schema but unused: declining deletes the row)
   created_at timestamptz default now(),
   unique (requester_id, addressee_id)
 )
@@ -177,7 +178,7 @@ Streaks are **calculated from `check_ins`** (for example in a SQL function or on
 - `profiles`: anyone signed in can read basic public fields (username, display name, avatar). Users can only update their own profile.
 - `habits` and `check_ins`: the owner has full access. Accepted friends can **read** them only when `habits.is_shared = true`.
 - `friendships`: only the two people involved can read a row. Only the addressee can accept or decline.
-- `reactions`: the sender can insert. Only the sender and receiver can read.
+- `reactions`: the sender can insert, only to accepted friends, once per kind per friend per UTC day; `created_at` can't be set by the client. Only the sender and receiver can read.
 
 ### Streak algorithm (outline)
 ```

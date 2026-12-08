@@ -57,9 +57,9 @@ export function goalWindow(goal: Goal, today: ISODate): { start: ISODate; end: I
   }
 }
 
-/** Rounds to at most 1 decimal and drops trailing zeros: 12.0 → "12", 3.25 → "3.3". */
+/** Rounds to at most 1 decimal, French style: 12.0 → "12", 3.25 → "3,3", 1500 → "1 500". */
 export function formatAmount(n: number): string {
-  return String(Math.round(n * 10) / 10);
+  return (Math.round(n * 10) / 10).toLocaleString(LOCALE, { maximumFractionDigits: 1 });
 }
 
 export function goalProgress(goal: Goal, checkIns: Iterable<GoalCheckIn>, today: ISODate): GoalProgress {

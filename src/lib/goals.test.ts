@@ -103,8 +103,9 @@ describe("goalProgress: amount goals", () => {
 describe("labels", () => {
   it("formats amounts", () => {
     expect(formatAmount(12)).toBe("12");
-    expect(formatAmount(3.25)).toBe("3.3");
-    expect(formatAmount(0.1 + 0.2)).toBe("0.3");
+    expect(formatAmount(3.25)).toBe("3,3");
+    expect(formatAmount(0.1 + 0.2)).toBe("0,3");
+    expect(formatAmount(1500)).toBe("1\u202f500");
   });
 
   it("builds a default title", () => {

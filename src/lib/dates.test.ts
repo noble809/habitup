@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  formatWeekRange,
   addDays,
   daysBetween,
   eachDay,
@@ -157,5 +158,14 @@ describe("months", () => {
     expect(shiftMonth({ year: 2026, month: 1 }, -1)).toEqual({ year: 2025, month: 12 });
     expect(monthKey({ year: 2026, month: 3 })).toBe("2026-03");
     expect(formatMonth(2026, 12)).toBe("Décembre 2026");
+  });
+});
+
+describe("formatWeekRange", () => {
+  it("shows both months when the week spans two", () => {
+    expect(formatWeekRange("2026-11-30", "2026-12-06")).toBe("30 nov. – 6 déc.");
+  });
+  it("shows the month once when the week is inside one", () => {
+    expect(formatWeekRange("2026-12-07", "2026-12-13")).toBe("7 – 13 déc.");
   });
 });

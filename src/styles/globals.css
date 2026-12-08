@@ -48,6 +48,10 @@
 
   /* Type scale (design.md §3) */
   --text-*: initial;
+  --text-display-2xl: 128px; /* Weekly wrap story number */
+  --text-display-2xl--line-height: 1;
+  --text-display-2xl--letter-spacing: -4px;
+  --text-display-2xl--font-weight: 800;
   --text-display-xl: 64px;
   --text-display-xl--line-height: 1;
   --text-display-xl--letter-spacing: -2px;

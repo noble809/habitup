@@ -112,6 +112,7 @@ Both are on Google Fonts and can be loaded with `next/font/google`.
 
 | Style | Font | Weight | Size / line height | Letter spacing |
 |---|---|---|---|---|
+| Display/2XL | Bricolage Grotesque | ExtraBold 800 | 128 / 100% | −4px |
 | Display/XL | Bricolage Grotesque | ExtraBold 800 | 64 / 100% | −2px |
 | Display/L | Bricolage Grotesque | ExtraBold 800 | 44 / 105% | −1.5px |
 | Heading/H1 | Bricolage Grotesque | Bold 700 | 32 / 110% | −1px |
@@ -221,6 +222,7 @@ The app should feel alive, but every animation must respect `prefers-reduced-mot
   - total check-ins
   - longest streak
   - most consistent habit
+- Built 2026-12-08. In French the title is "Ta semaine, emballée". The story number uses the new Display/2XL token.
 - **Bottom row:** a "Day by day" bar chart (lime = all done, sky = partial), a "Needs some love" card (the weakest habit plus a suggestion and a "Change reminder" button) and a "Squad leaderboard" (you highlighted in violet-soft).
 
 ### 6.2 Mobile (390 wide)

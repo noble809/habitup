@@ -462,8 +462,84 @@ export const fr = {
     },
   },
 
+  wrap: {
+    title: "Ta semaine, emballée",
+    metaTitle: "Bilan de la semaine",
+    prevWeek: "Semaine précédente",
+    nextWeek: "Semaine suivante",
+    share: "Partager mon bilan",
+    shareShort: "Partager",
+    sharing: "Préparation…",
+    shareFailed: "Impossible de créer l'image. On réessaie ?",
+    downloaded: "Image téléchargée ✨",
+    shareText: "Ma semaine sur HabitUp 🎁",
+    checkIns: {
+      label: "Validations",
+      text: (n: number, last: number, bestEver: boolean) => {
+        const v = plural(n, "validation", "validations");
+        if (n === 0) return "Pas de validation cette semaine. Lundi, c'est un nouveau départ !";
+        if (bestEver) return `${v} cette semaine. Ta meilleure semaine !`;
+        if (n > last) return `${v} cette semaine, ${n - last} de plus que la semaine d'avant.`;
+        if (n === last) return `${v} cette semaine, autant que la semaine d'avant.`;
+        return `${v} cette semaine. Chaque validation compte 💪`;
+      },
+      vsLastWeek: "vs semaine d'avant",
+    },
+    streak: {
+      label: "Plus longue série",
+      value: (n: number, weekly: boolean) => (weekly ? `${n}` : jours(n)),
+      text: (name: string) => `${name} est en feu. Continue comme ça !`,
+      none: "Pas de série en cours. Une validation suffit pour en lancer une !",
+    },
+    consistent: {
+      label: "La plus régulière",
+      text: (name: string, done: number, due: number) =>
+        done === due ? `${name}, à chaque fois. Bravo !` : `${name}, ta valeur sûre cette semaine.`,
+      none: "Ta régularité s'affichera ici dès ta première validation.",
+    },
+    days: {
+      title: "Jour par jour",
+      aria: (day: string, done: number, due: number) =>
+        due === 0 ? `${day} : rien de prévu` : `${day} : ${done} sur ${due}`,
+      legend: { all: "Tout fait", some: "En partie" },
+    },
+    love: {
+      label: "À chouchouter",
+      score: (done: number, due: number) => `${done} sur ${due} cette semaine.`,
+      tipReminder: (time: string) => `Et si tu décalais ton rappel de ${time} ?`,
+      tipNoReminder: "Un rappel pourrait t'aider à y penser.",
+      changeReminder: "Changer le rappel",
+      addReminder: "Ajouter un rappel",
+      allGood: "Tout a été fait cette semaine. Rien à chouchouter 🎉",
+    },
+    leaderboard: {
+      title: "Classement de la team",
+      note: "Validations sur les habitudes partagées",
+      you: "Toi",
+      count: (n: number) => `${n} ${plural(n, "validation", "validations")}`,
+      empty: "Ajoute des amis pour comparer vos semaines.",
+      findFriends: "Trouver des amis",
+    },
+    empty: {
+      title: "Rien à emballer pour l'instant",
+      blurb: "Ton premier bilan arrive le lundi qui suit ta première semaine. Valide tes habitudes d'ici là !",
+    },
+    story: {
+      open: "Revoir en story",
+      close: "Fermer le bilan",
+      next: "Suivant",
+      prev: "Précédent",
+      done: "Terminer",
+      hint: "Touche Suivant pour voir tes séries, ta top habitude et ta team",
+      kicker: (range: string) => `Bilan · ${range}`,
+      checkedIn: "Tu as validé",
+      times: () => "fois cette semaine.",
+      bestWeek: "Ta meilleure semaine ! 🚀",
+      position: (i: number, n: number) => `Story ${i} sur ${n}`,
+    },
+  },
+
   comingSoon: {
     reminders: { title: "Rappels", blurb: "Les réglages des rappels arrivent bientôt." },
-    wrap: { title: "Bilan de la semaine", blurb: "Ta semaine, résumée. Bientôt dispo !" },
   },
 };

@@ -161,6 +161,15 @@ export function timeAgo(instant: string | Date, now: Date = new Date()): string 
   return `le ${then.toLocaleDateString(LOCALE, { day: "numeric", month: "short", timeZone: "UTC" })}`;
 }
 
+/** "30 nov. – 6 déc." (same month: "1 – 7 déc."). */
+export function formatWeekRange(start: ISODate, end: ISODate): string {
+  const fmt = (iso: ISODate, opts: Intl.DateTimeFormatOptions) =>
+    toUTC(iso).toLocaleDateString(LOCALE, { ...opts, timeZone: "UTC" });
+  const sameMonth = start.slice(0, 7) === end.slice(0, 7);
+  const from = sameMonth ? fmt(start, { day: "numeric" }) : fmt(start, { day: "numeric", month: "short" });
+  return `${from} – ${fmt(end, { day: "numeric", month: "short" })}`;
+}
+
 /** "Décembre 2026" */
 export function formatMonth(year: number, month: number): string {
   const label = new Date(Date.UTC(year, month - 1, 1)).toLocaleDateString(LOCALE, {

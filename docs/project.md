@@ -99,6 +99,12 @@ Mainly students and young adults who want a simple, motivating way to organise t
   - the habit that "needs some love", with a suggestion
   - a squad leaderboard
 - "Share my wrap" button.
+- Decisions (Billy, 2026-12-08):
+  - It shows the **last full week** (previous Mon–Sun) by default; arrows go back to older weeks (`/wrap?week=YYYY-MM-DD`).
+  - **Sharing makes an image**: a 1080×1920 PNG from `/wrap/image` (Next's built-in `ImageResponse`), opened in the share sheet on phones and downloaded on desktop. It only shows your own numbers, never friends'.
+  - The **leaderboard counts shared habits only**, for everyone including you, so it's fair and private habits never leak through a number.
+  - "Most consistent" = best done/due ratio that week; "needs some love" = the lowest one under 100% (never the same habit). x-per-week habits are judged against their weekly target.
+  - On phones the wrap opens as a full-screen story (Next/Previous, arrow keys or swipe; no auto-advance). Closing it shows the regular page.
 
 ---
 

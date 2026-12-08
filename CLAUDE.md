@@ -59,7 +59,7 @@ src/
     @modal/(.)habits/new/              # New habit as modal (desktop) / sheet (mobile) — slot lives at the root layout
     (app)/calendar/page.tsx            # Month overview across habits (view-only)
     (app)/friends/page.tsx
-    (app)/wrap/page.tsx                # Weekly wrap
+    (app)/wrap/page.tsx                # Weekly wrap (+ wrap/image/route.tsx: share PNG)
     auth/callback/route.ts             # Supabase OAuth callback
   components/
     ui/          # design-system pieces: Button, Chip, Input, Avatar, StreakBadge,
@@ -67,7 +67,7 @@ src/
     habits/      # HabitRow, HabitForm, ConsistencyCalendar, StatsCards, GoalCard
     calendar/    # MonthOverview (grid + day panel)
     friends/     # FriendCard, FriendRequest, OutgoingRequests, AddFriend, ReactButton, ActivityFeed, SquadToday
-    wrap/        # StoryCard, DayChart, Leaderboard
+    wrap/        # StoryCard, DayChart, Leaderboard, NeedsLove, WrapStories (mobile), ShareWrapButton, CountUp
     layout/      # Sidebar, TabBar, NavItem
   lib/
     supabase/    # server.ts, client.ts, middleware.ts (used by src/proxy.ts), types.ts (generated)
@@ -78,6 +78,9 @@ src/
     activity.ts  # Squad activity feed builder (pure, unit tested)
     calendar.ts  # server-only loader for the Calendar page
     calendar-overview.ts  # month overview grading per day (pure, unit tested)
+    wrap.ts      # weekly wrap stats + leaderboard ranking (pure, unit tested)
+    weekly-wrap.ts   # server-only loader for /wrap and its share image
+    brand-colors.ts  # palette as hex, only for next/og images
     friend-form.ts   # zod validation for the add-a-friend input (pure, unit tested)
     goals.ts     # goal progress + "on track" (pure, unit tested)
     habit-form.ts    # zod validation for New/Edit habit (pure, unit tested)

@@ -10,15 +10,22 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const params = await searchParams;
   const next = typeof params.next === "string" ? params.next : undefined;
   const failed = typeof params.error === "string";
+  const badLink = params.error === "link";
+  const confirmed = params.notice === "confirmed";
   return (
     <>
       <h2 className="font-display text-h1">
         {t.auth.loginTitle} <span aria-hidden>👋</span>
       </h2>
       <p className="mt-2 mb-6 text-body-m text-ink-soft">{t.auth.loginSubtitle}</p>
+      {confirmed && !failed && (
+        <p role="status" className="mb-4 rounded-md border-2 border-ink bg-lime-soft px-4 py-2 text-label">
+          {t.auth.emailConfirmed}
+        </p>
+      )}
       {failed && (
         <p role="alert" className="mb-4 rounded-md border-2 border-ink bg-pink-soft px-4 py-2 text-label">
-          {t.auth.signInFailed}
+          {badLink ? t.auth.badLink : t.auth.signInFailed}
         </p>
       )}
       <GoogleButton next={next} />

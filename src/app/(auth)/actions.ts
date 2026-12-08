@@ -35,6 +35,15 @@ export async function signIn(_prev: AuthFormState, formData: FormData): Promise<
 
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword(parsed.data);
+  if (error?.code === "email_not_confirmed") {
+    // Their confirmation link may have expired: send a fresh one. Rate limits are fine to ignore.
+    await supabase.auth.resend({
+      type: "signup",
+      email: parsed.data.email,
+      options: { emailRedirectTo: `${await origin()}/auth/callback?flow=signup` },
+    });
+    return { error: e.emailNotConfirmed };
+  }
   if (error) return { error: e.wrongCredentials };
   redirect(safeNext(formData.get("next")));
 }
@@ -71,7 +80,7 @@ export async function signUp(_prev: AuthFormState, formData: FormData): Promise<
     email,
     password,
     options: {
-      emailRedirectTo: `${await origin()}/auth/callback`,
+      emailRedirectTo: `${await origin()}/auth/callback?flow=signup`,
       data: { username, display_name: displayName, timezone: safeTimezone(timezone) },
     },
   });
@@ -100,7 +109,7 @@ export async function requestPasswordReset(_prev: AuthFormState, formData: FormD
   if (!email.success) return { error: e.email };
   const supabase = await createClient();
   await supabase.auth.resetPasswordForEmail(email.data, {
-    redirectTo: `${await origin()}/auth/callback?next=/reset-password`,
+    redirectTo: `${await origin()}/auth/callback?flow=recovery`,
   });
   // Same message either way so we don't reveal who has an account.
   return { message: t.auth.resetSent };

@@ -77,7 +77,8 @@ export const fr = {
     loginTitle: "Bon retour",
     loginSubtitle: "Tes séries t'attendaient.",
     loginMeta: "Connexion",
-    badLink: "Ce lien a expiré ou a déjà été utilisé. Connecte-toi ci-dessous et c'est réglé.",
+    badLink: "Ce lien a expiré ou a déjà été utilisé. Connecte-toi ci-dessous : si ton e-mail n'est pas encore confirmé, on t'en renvoie un.",
+    emailConfirmed: "E-mail confirmé ! Connecte-toi pour lancer ta première série. ✅",
     signInFailed: "La connexion n'a pas marché. On réessaie ?",
     newHere: "Première visite ?",
     createAccountLink: "Créer un compte",
@@ -92,6 +93,8 @@ export const fr = {
     forgotTitle: "Oublié ? Pas de stress",
     forgotSubtitle: "On t'envoie un lien par e-mail pour choisir un nouveau mot de passe.",
     backToSignIn: "← Retour à la connexion",
+    resetLinkBad:
+      "Ce lien a expiré, a déjà servi ou a été ouvert dans un autre navigateur. Redemande un lien ici et ouvre-le sur cet appareil.",
 
     resetMeta: "Nouveau mot de passe",
     resetTitle: "Choisis un nouveau mot de passe",
@@ -120,6 +123,7 @@ export const fr = {
     errors: {
       email: "Entre une adresse e-mail valide",
       password: "Entre ton mot de passe",
+      emailNotConfirmed: "Confirme d'abord ton e-mail : on vient de te renvoyer le lien. 📬",
       wrongCredentials: "Cet e-mail et ce mot de passe ne correspondent pas. On réessaie ?",
       name: "Comment on t'appelle ?",
       username: "Le nom d'utilisateur fait 3 à 20 lettres, chiffres ou _",
@@ -131,7 +135,7 @@ export const fr = {
       updatePassword: "Impossible de changer ton mot de passe. Réessaie avec le lien de réinitialisation ?",
     },
     checkInbox: "Regarde ta boîte mail pour confirmer ton adresse, puis connecte-toi. 📬",
-    resetSent: "Si cet e-mail a un compte, un lien de réinitialisation est en route. 📬",
+    resetSent: "Si cet e-mail a un compte, un lien est en route. Ouvre-le dans ce navigateur. 📬",
     passwordUpdated: "Mot de passe mis à jour. Tout est bon ! ✅",
   },
 

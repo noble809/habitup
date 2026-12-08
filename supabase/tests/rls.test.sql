@@ -3,6 +3,12 @@
 -- is_shared = true AND the friendship is accepted.
 begin;
 create extension if not exists pgtap with schema extensions;
+-- With --remote the CLI connects as a temporary login role that has no
+-- usage on the `extensions` schema (where pgTAP lives), so run as postgres,
+-- like the local stack does. Use `set local role postgres` (not `reset role`)
+-- to leave a user role below, since reset goes back to the login role.
+set local role postgres;
+set local search_path = public, extensions;
 
 select plan(43);
 
@@ -80,7 +86,7 @@ select is((select count(*)::int from public.friendships), 0, 'stranger sees no f
 select is((select count(*)::int from public.reactions), 0, 'stranger sees no reactions');
 
 -- ── Back to superuser to verify the self-accept attempt failed ──
-reset role;
+set local role postgres;
 select is(
   (select status from public.friendships where requester_id = '00000000-0000-0000-0000-00000000000c'),
   'pending', 'requester cannot accept their own request');
@@ -124,14 +130,14 @@ select is((select count(*)::int from public.habits), 0, 'after unfriending, shar
 -- A stranger can't delete someone else's friendship.
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000d');
 delete from public.friendships where requester_id = '00000000-0000-0000-0000-00000000000c';
-reset role;
+set local role postgres;
 select is((select count(*)::int from public.friendships where requester_id = '00000000-0000-0000-0000-00000000000c'), 1, 'strangers cannot delete other people''s friendships');
 
 -- Declining deletes the request; the addressee is allowed to do that.
 insert into public.friendships (requester_id, addressee_id) values ('00000000-0000-0000-0000-00000000000d', '00000000-0000-0000-0000-00000000000b');
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000b');
 delete from public.friendships where requester_id = '00000000-0000-0000-0000-00000000000d' and addressee_id = '00000000-0000-0000-0000-00000000000b' and status = 'pending';
-reset role;
+set local role postgres;
 select is((select count(*)::int from public.friendships where requester_id = '00000000-0000-0000-0000-00000000000d'), 0, 'the addressee can decline by deleting the request');
 
 -- ── Email reminders ──
@@ -143,7 +149,7 @@ select pg_temp.act_as('00000000-0000-0000-0000-00000000000b');
 update public.profiles set email_reminders = false where id = '00000000-0000-0000-0000-00000000000b';
 -- Billy tries to turn Maya's reminders off too.
 update public.profiles set email_reminders = false where id = '00000000-0000-0000-0000-00000000000a';
-reset role;
+set local role postgres;
 select is((select email_reminders from public.profiles where id = '00000000-0000-0000-0000-00000000000b'), false, 'users can turn their own reminder emails off');
 select is((select email_reminders from public.profiles where id = '00000000-0000-0000-0000-00000000000a'), true, 'users cannot change someone else''s reminder setting');
 
@@ -167,14 +173,14 @@ delete from public.check_ins where habit_id = '10000000-0000-0000-0000-000000000
 -- A stranger tries both the shared and the private habit.
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000d');
 delete from public.habits where id in ('10000000-0000-0000-0000-000000000002', '10000000-0000-0000-0000-000000000003');
-reset role;
+set local role postgres;
 select is((select count(*)::int from public.habits where id in ('10000000-0000-0000-0000-000000000002', '10000000-0000-0000-0000-000000000003')), 2, 'other users cannot delete someone else''s habits');
 select is((select count(*)::int from public.check_ins where habit_id = '10000000-0000-0000-0000-000000000003'), 2, 'friends cannot delete check-ins on a shared habit');
 
 -- Billy deletes his own habit: its check-ins go with it, nothing else does.
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000b');
 delete from public.habits where id = '10000000-0000-0000-0000-000000000003';
-reset role;
+set local role postgres;
 select is((select count(*)::int from public.habits where id = '10000000-0000-0000-0000-000000000003'), 0, 'the owner can delete their own habit');
 select is((select count(*)::int from public.check_ins where habit_id = '10000000-0000-0000-0000-000000000003'), 0, 'deleting a habit deletes its check-ins');
 select is((select count(*)::int from public.check_ins where habit_id = '10000000-0000-0000-0000-000000000002'), 1, 'deleting a habit leaves the owner''s other habits'' check-ins alone');

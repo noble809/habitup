@@ -6,6 +6,7 @@ import { frequencyLabel, goalLabel, tileColor, toStreakHabit, type HabitRowData 
 import { t } from "@/lib/i18n";
 import { computeStreaks } from "@/lib/streaks";
 import { createClient } from "@/lib/supabase/server";
+import { DeleteHabitMenu } from "@/components/habits/HabitActions";
 import { ButtonLink } from "@/components/ui/Button";
 import { StreakBadge } from "@/components/ui/StreakBadge";
 import { cn } from "@/components/ui/cn";
@@ -15,10 +16,9 @@ export const metadata: Metadata = { title: t.habits.meta };
 function HabitCard({ habit, streak }: { habit: HabitRowData; streak: number }) {
   const goal = goalLabel(habit);
   return (
-    <Link
-      href={`/habits/${habit.id}`}
+    <div
       className={cn(
-        "pop-press flex items-center gap-4 rounded-lg border-2 border-ink p-4 shadow-pop-md md:p-5",
+        "relative flex items-center gap-3 rounded-lg border-2 border-ink p-4 shadow-pop-md md:gap-4 md:p-5",
         habit.archived_at ? "bg-cream" : "bg-white",
       )}
     >
@@ -26,7 +26,12 @@ function HabitCard({ habit, streak }: { habit: HabitRowData; streak: number }) {
         {habit.emoji}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate font-display text-h3">{habit.name}</span>
+        <Link
+          href={`/habits/${habit.id}`}
+          className="block truncate font-display text-h3 after:absolute after:inset-0 after:rounded-lg focus-visible:outline-none focus-visible:after:outline-[2.5px] focus-visible:after:outline-violet"
+        >
+          {habit.name}
+        </Link>
         <span className="mt-1 flex min-w-0 items-center gap-2">
           <StreakBadge days={streak} />
           <span className="truncate text-label font-normal text-ink-soft">
@@ -36,10 +41,11 @@ function HabitCard({ habit, streak }: { habit: HabitRowData; streak: number }) {
           </span>
         </span>
       </span>
-      <span aria-hidden className="text-h3 text-ink-soft">
+      <span aria-hidden className="text-h3 text-ink-soft max-sm:hidden">
         →
       </span>
-    </Link>
+      <DeleteHabitMenu habitId={habit.id} name={habit.name} />
+    </div>
   );
 }
 

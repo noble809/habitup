@@ -4,7 +4,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(21);
+select plan(31);
 
 -- Table privileges: RLS filters rows, but the role still needs a grant to
 -- touch the table at all (hosted projects don't auto-grant new tables).
@@ -84,6 +84,55 @@ reset role;
 select is(
   (select status from public.friendships where requester_id = '00000000-0000-0000-0000-00000000000c'),
   'pending', 'requester cannot accept their own request');
+
+-- ── Friends page (milestone 4) ──
+select ok(not has_column_privilege('authenticated', 'public.reactions', 'created_at', 'insert'), 'reactions.created_at always comes from the default');
+
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000a');
+select throws_ok(
+  $$ insert into public.reactions (from_user, to_user, kind)
+     values ('00000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-00000000000b', 'cheer') $$,
+  '23505', null, 'only one cheer per friend per day');
+select lives_ok(
+  $$ insert into public.reactions (from_user, to_user, kind)
+     values ('00000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-00000000000b', 'nudge') $$,
+  'a nudge is counted separately from a cheer');
+select throws_ok(
+  $$ insert into public.reactions (from_user, to_user, kind, created_at)
+     values ('00000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-00000000000b', 'cheer', now() - interval '2 days') $$,
+  '42501', null, 'senders cannot backdate a reaction to get round the limit');
+select throws_ok(
+  $$ insert into public.friendships (requester_id, addressee_id, status)
+     values ('00000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-00000000000d', 'accepted') $$,
+  '42501', null, 'a request cannot be created already accepted');
+select throws_ok(
+  $$ insert into public.friendships (requester_id, addressee_id)
+     values ('00000000-0000-0000-0000-00000000000d', '00000000-0000-0000-0000-00000000000a') $$,
+  '42501', null, 'a request cannot be sent as someone else');
+
+-- Billy accepts Jonah's request: Jonah now sees Billy's shared habit only.
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000b');
+update public.friendships set status = 'accepted' where requester_id = '00000000-0000-0000-0000-00000000000c';
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000c');
+select is((select count(*)::int from public.habits), 1, 'once accepted, the new friend sees shared habits only');
+
+-- Maya removes Billy from her team: his habits are hidden again straight away.
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000a');
+delete from public.friendships where requester_id = '00000000-0000-0000-0000-00000000000b' and addressee_id = '00000000-0000-0000-0000-00000000000a';
+select is((select count(*)::int from public.habits), 0, 'after unfriending, shared habits are hidden again');
+
+-- A stranger can't delete someone else's friendship.
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000d');
+delete from public.friendships where requester_id = '00000000-0000-0000-0000-00000000000c';
+reset role;
+select is((select count(*)::int from public.friendships where requester_id = '00000000-0000-0000-0000-00000000000c'), 1, 'strangers cannot delete other people''s friendships');
+
+-- Declining deletes the request; the addressee is allowed to do that.
+insert into public.friendships (requester_id, addressee_id) values ('00000000-0000-0000-0000-00000000000d', '00000000-0000-0000-0000-00000000000b');
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000b');
+delete from public.friendships where requester_id = '00000000-0000-0000-0000-00000000000d' and addressee_id = '00000000-0000-0000-0000-00000000000b' and status = 'pending';
+reset role;
+select is((select count(*)::int from public.friendships where requester_id = '00000000-0000-0000-0000-00000000000d'), 0, 'the addressee can decline by deleting the request');
 
 select * from finish();
 rollback;

@@ -4,7 +4,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(37);
+select plan(43);
 
 -- Table privileges: RLS filters rows, but the role still needs a grant to
 -- touch the table at all (hosted projects don't auto-grant new tables).
@@ -150,6 +150,34 @@ select is((select email_reminders from public.profiles where id = '00000000-0000
 insert into public.reminder_sends (habit_id, date) values ('10000000-0000-0000-0000-000000000001', '2026-12-08');
 delete from public.habits where id = '10000000-0000-0000-0000-000000000001';
 select is((select count(*)::int from public.reminder_sends), 0, 'deleting a habit deletes its reminder log');
+
+-- ── Deleting a habit (My habits trash button → deleteHabit) ──
+-- The action filters on user_id too, but RLS must stop it on its own.
+insert into public.habits (id, user_id, name, emoji, frequency, is_shared) values
+  ('10000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-00000000000b', 'Guitar', '🎸', 'daily', true);
+insert into public.check_ins (habit_id, user_id, date) values
+  ('10000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-00000000000b', '2026-12-07'),
+  ('10000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-00000000000b', '2026-12-08');
+
+-- Jonah is an accepted friend: he can read the shared habit, but not delete it or its check-ins.
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000c');
+select is((select count(*)::int from public.habits where id = '10000000-0000-0000-0000-000000000003'), 1, 'accepted friend can see the shared habit before trying to delete it');
+delete from public.habits where id = '10000000-0000-0000-0000-000000000003';
+delete from public.check_ins where habit_id = '10000000-0000-0000-0000-000000000003';
+-- A stranger tries both the shared and the private habit.
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000d');
+delete from public.habits where id in ('10000000-0000-0000-0000-000000000002', '10000000-0000-0000-0000-000000000003');
+reset role;
+select is((select count(*)::int from public.habits where id in ('10000000-0000-0000-0000-000000000002', '10000000-0000-0000-0000-000000000003')), 2, 'other users cannot delete someone else''s habits');
+select is((select count(*)::int from public.check_ins where habit_id = '10000000-0000-0000-0000-000000000003'), 2, 'friends cannot delete check-ins on a shared habit');
+
+-- Billy deletes his own habit: its check-ins go with it, nothing else does.
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000b');
+delete from public.habits where id = '10000000-0000-0000-0000-000000000003';
+reset role;
+select is((select count(*)::int from public.habits where id = '10000000-0000-0000-0000-000000000003'), 0, 'the owner can delete their own habit');
+select is((select count(*)::int from public.check_ins where habit_id = '10000000-0000-0000-0000-000000000003'), 0, 'deleting a habit deletes its check-ins');
+select is((select count(*)::int from public.check_ins where habit_id = '10000000-0000-0000-0000-000000000002'), 1, 'deleting a habit leaves the owner''s other habits'' check-ins alone');
 
 select * from finish();
 rollback;

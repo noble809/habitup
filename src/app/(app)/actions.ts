@@ -138,7 +138,8 @@ export async function sendReaction(input: z.input<typeof reactionSchema>): Promi
   const { error } = await supabase
     .from("reactions")
     .insert({ from_user: profile.id, to_user: parsed.data.toUser, kind: parsed.data.kind });
-  if (error) return { ok: false, error: msg.sendFailed };
+  // One of each kind per friend per day (unique index): already sent counts as done.
+  if (error && error.code !== "23505") return { ok: false, error: msg.sendFailed };
   return { ok: true };
 }
 

@@ -1,44 +1,11 @@
-"use client";
-
 import Link from "next/link";
-import { useState, useTransition } from "react";
-import { sendReaction } from "@/app/(app)/actions";
-import type { SquadMember } from "@/lib/today";
+import type { SquadMember } from "@/lib/friends";
 import { Avatar } from "@/components/ui/Avatar";
 import { Card } from "@/components/ui/Card";
-import { cn } from "@/components/ui/cn";
 import { t } from "@/lib/i18n";
+import { ReactButton } from "./ReactButton";
 
 const q = t.squad;
-
-function ReactButton({ member }: { member: SquadMember }) {
-  const finished = member.total > 0 && member.done >= member.total;
-  const kind = finished ? "cheer" : "nudge";
-  const [sent, setSent] = useState(false);
-  const [pending, startTransition] = useTransition();
-
-  return (
-    <button
-      type="button"
-      disabled={sent || pending}
-      onClick={() =>
-        startTransition(async () => {
-          setSent(true);
-          const res = await sendReaction({ toUser: member.id, kind });
-          if (!res.ok) setSent(false);
-        })
-      }
-      aria-label={finished ? q.cheerAria(member.name) : q.nudgeAria(member.name)}
-      className={cn(
-        "pop-press inline-flex min-h-11 shrink-0 items-center gap-1 rounded-pill border-[1.5px] border-ink px-3 text-label shadow-pop-sm",
-        finished ? "bg-pink-soft" : "bg-white",
-        "disabled:shadow-none",
-      )}
-    >
-      {sent ? q.sent : finished ? q.cheer : q.nudge}
-    </button>
-  );
-}
 
 export function SquadToday({ squad }: { squad: SquadMember[] }) {
   return (

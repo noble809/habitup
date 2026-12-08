@@ -1,9 +1,9 @@
 import "server-only";
 import { cache } from "react";
 import { createClient } from "./supabase/server";
-import { getFriendIds } from "./friends";
+import { getSquadToday, type SquadMember } from "./friends";
 import type { CurrentProfile } from "./auth";
-import { addDays, localHour, todayIn, weekDates, type ISODate } from "./dates";
+import { localHour, todayIn, weekDates, type ISODate } from "./dates";
 import { frequencyLabel, goalLabel, tileColor, toStreakHabit, type TodayHabit } from "./habits";
 import { computeStreaks, graceDaysLeft, isDueToday, isInGrace, isScheduled } from "./streaks";
 import type { DayState } from "./streaks";
@@ -11,16 +11,6 @@ import type { DayState } from "./streaks";
 export interface WeekDay {
   date: ISODate;
   state: DayState;
-}
-
-export interface SquadMember {
-  id: string;
-  name: string;
-  username: string;
-  avatarColor: string;
-  done: number;
-  total: number;
-  streak: number;
 }
 
 export interface TodayData {
@@ -143,50 +133,4 @@ export async function getTodayData(profile: CurrentProfile): Promise<TodayData> 
     nextReminder,
     squad: await getSquadToday(profile.id, now),
   };
-}
-
-/** Accepted friends with their progress today (shared habits only — RLS enforces this). */
-async function getSquadToday(userId: string, now: Date): Promise<SquadMember[]> {
-  const friendIds = await getFriendIds(userId);
-  if (friendIds.length === 0) return [];
-  const supabase = await createClient();
-
-  const [{ data: profiles }, { data: habits }, { data: checks }] = await Promise.all([
-    supabase.from("profiles").select("id, username, display_name, avatar_color, timezone").in("id", friendIds),
-    supabase.from("habits").select("*").in("user_id", friendIds).is("archived_at", null),
-    // Enough history for current streaks without pulling everything.
-    supabase
-      .from("check_ins")
-      .select("habit_id, date")
-      .in("user_id", friendIds)
-      .gte("date", addDays(todayIn("UTC", now), -120)),
-  ]);
-
-  const doneByHabit = groupDates(checks ?? []);
-
-  return (profiles ?? [])
-    .map((p) => {
-      const friendToday = todayIn(p.timezone, now);
-      let done = 0;
-      let total = 0;
-      let streak = 0;
-      for (const row of (habits ?? []).filter((h) => h.user_id === p.id)) {
-        const h = toStreakHabit(row, p.timezone);
-        const dates = doneByHabit.get(row.id) ?? new Set<ISODate>();
-        streak = Math.max(streak, computeStreaks(h, dates, friendToday).current);
-        if (!isDueToday(h, friendToday, dates)) continue;
-        total += 1;
-        if (dates.has(friendToday)) done += 1;
-      }
-      return {
-        id: p.id,
-        name: p.display_name ?? p.username,
-        username: p.username,
-        avatarColor: p.avatar_color,
-        done,
-        total,
-        streak,
-      };
-    })
-    .sort((a, b) => b.done / Math.max(1, b.total) - a.done / Math.max(1, a.total));
 }

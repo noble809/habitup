@@ -152,6 +152,8 @@ Every component lives on the 🎨 Design system page.
 | **Status bar** (mobile) | — | Mock iOS status bar, for the designs only. |
 | **Calendar day** | `State`: Done (lime, outlined), Missed (white, line-soft border), Grace (sky-soft, dashed sky border), Today (white, violet 2.5px border), Future (cream, no border). Prop: `Day` | 40px (56 in the desktop month grid). |
 | **Logo** | — | Mark + "HabitUp" wordmark (H2). |
+| **Habit card** | Props: `Name`, `Emoji`, `Meta`, `Show arrow` | My habits list card. Emoji tile + name (H3) + streak badge + meta line (frequency, goal, 🔒 Private), then → and a 48px 🗑️ **Delete button** (pink-soft when its popover is open). Name and meta truncate. Whole card opens the habit. Archived cards use a cream fill. `Show arrow` is off on mobile. |
+| **Delete confirm** | — | 256-wide popover under the 🗑️ button: pink-soft, 2px outline, radius md, `Pop/Medium`. "Delete **name** and all its check-ins? This can't be undone. Archiving keeps the history instead." with a white "Keep it" pill (gets focus first) and a flame "Yes, delete" pill. Escape closes it. |
 
 Patterns that appear on several screens but aren't components yet:
 - **Card:** white or soft fill, 2px outline, radius 22–24, `Pop/Medium`.
@@ -225,6 +227,12 @@ The app should feel alive, but every animation must respect `prefers-reduced-mot
 - Built 2026-12-08. In French the title is "Ta semaine, emballée". The story number uses the new Display/2XL token.
 - **Bottom row:** a "Day by day" bar chart (lime = all done, sky = partial), a "Needs some love" card (the weakest habit plus a suggestion and a "Change reminder" button) and a "Squad leaderboard" (you highlighted in violet-soft).
 
+**07 · My habits**
+- **Header:** "My habits" (Display/L), "5 active habits. Tap one to see stats and the full calendar." and a Primary "+ New habit" button.
+- **Active habits:** a 2-column grid of Habit cards.
+- **Archived 📦:** the same cards with a cream fill.
+- Shown with the Delete confirm open under one card's 🗑️ button. Added 2026-12-08; before that, deleting was only at the bottom of the Edit page.
+
 ### 6.2 Mobile (390 wide)
 
 The sidebar is replaced by the **Tab bar**. Page titles use H1, and content padding is 16.
@@ -237,6 +245,7 @@ The sidebar is replaced by the **Tab bar**. Page titles use H1, and content padd
 | **M04 · New habit** | A bottom sheet over the dimmed Today screen, with a drag handle and the same fields as desktop: 6 emoji, chips that wrap, reminder and sharing rows, the grace info box and a full-width "Create habit 🚀". |
 | **M05 · Friends** | Title + round violet "+" (add friend), a request card with full-width Decline/Accept, and compact friend cards (avatar, name, @user · x/y today, streak badge, progress bar, and a Cheer/Nudge pill). Tab bar with Friends active. |
 | **M06 · Weekly wrap (story)** | A full-screen violet story with a 5-segment progress bar, a close ✕, "YOU CHECKED IN / 31 / times this week", a "+8 vs last week" sticker, a mini bar chart sticker, and Share / Next buttons. Tap or swipe moves through the stories. |
+| **M07 · My habits** | Title + subtitle, then full-width Habit cards (`Show arrow` off) and the Archived section. Shown with the Delete confirm open. No tab is active (My habits isn't in the tab bar). |
 
 ---
 
@@ -258,6 +267,6 @@ The app is in French: use "tu", keep wording gender-neutral, and put every strin
 ## 9. Not designed yet
 
 - Sign-up and first-time setup (pick your first habits).
-- Settings screen. Reminders (project.md §5.7) is built from the existing tokens. The "Calendar" and "My habits" list pages are not in Figma; they were built from the existing tokens (Calendar: project.md §5.6).
+- Settings screen. Reminders (project.md §5.7) is built from the existing tokens. The "Calendar" page is not in Figma; it was built from the existing tokens (project.md §5.6). The Edit habit page isn't in Figma either (it reuses the New habit form).
 - Empty states: no habits yet, no friends yet.
 - Dark mode.
